@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mdz-viewer": {
+      "command": "bun",
+      "args": [
+        "./server.mjs"
+      ],
+      "cwd": "."
+    }
+  }
+}

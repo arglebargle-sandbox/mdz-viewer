@@ -1,0 +1,138 @@
+// No dependency install. Run with Bun from the unpacked folder.
+import { strict as assert } from 'node:assert';
+import { spawn, spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const dir = resolve(process.env.MDZ_TEST_PLUGIN || join(root, 'plugin'));
+const sample = readFileSync(join(root,'routing-test.mdz'));
+const file = {name:'routing-test.mdz', resourceUri:'host-resource://fixture'};
+const rpc = (id,method,params={}) => ({jsonrpc:'2.0',id,method,params});
+const readJSON = path => JSON.parse(readFileSync(join(dir,path),'utf8'));
+const config = readJSON('.mcp.json').mcpServers['mdz-viewer'];
+const cmd = process.platform === 'win32' ? 'codex.exe' : 'codex';
+
+function checkServer() {
+  assert.equal(sample.length,405);
+  assert.equal(createHash('sha256').update(sample).digest('hex'),'30013f3e34514a00426715477ca06f03a228300fd16c9b5de41209f7df218c19');
+  assert.equal(readJSON('.codex-plugin/plugin.json').name,'mdz-viewer');
+  const uri = 'ui://mdz-viewer/viewer-v2';
+  const messages = [
+    rpc(1,'initialize',{protocolVersion:'2025-11-25',clientInfo:{name:'smoke-test',version:'1'},capabilities:{}}),
+    rpc(undefined,'notifications/initialized'),rpc(2,'tools/list'),rpc(3,'resources/list'),
+    rpc(4,'resources/read',{uri}),rpc(5,'tools/call',{name:'mdz_open',arguments:{file}}),
+    rpc(6,'resources/read',{uri:file.resourceUri}),
+    rpc(7,'tools/call',{name:'mdz_open',arguments:{file:{...file,name:'ordinary.zip'}}}),rpc(8,'ping')
+  ];
+  const child = spawnSync(config.command,config.args,{
+    input:messages.map(m=>JSON.stringify(m)).join('\n')+'\n', cwd:resolve(dir,config.cwd),
+    encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:16*1024*1024
+  });
+  if (child.error) throw child.error;
+  assert.equal(child.status,0,child.stderr);
+  const rows=child.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  assert.deepEqual(rows.map(x=>x.id),[1,2,3,4,5,6,7,8]);
+  assert.ok(rows[0].result.capabilities.resources);
+  const tool=rows[1].result.tools[0];
+  assert.equal(tool._meta.ui.resourceUri,uri);
+  assert.deepEqual(tool._meta['openai/ui'].entrypoints,[{type:'file',extensions:['.mdz']}]);
+  assert.equal(rows[2].result.resources[0].uri,uri);
+  const page=rows[3].result.contents[0];
+  assert.equal(page.mimeType,'text/html;profile=mcp-app');
+  assert.deepEqual(rows[4].result.structuredContent.file,file);
+  assert.equal(rows[5].error.code,-32002);
+  assert.equal(rows[6].error.code,-32602);
+  console.log('PASS  MCP startup, .mdz registration, UI resource, tool call and rejection checks');
+  return page.text;
+}
+
+function cli(args) {
+  const r=spawnSync(cmd,args,{cwd:root,stdio:'inherit',windowsHide:true});
+  if(r.error) throw r.error;
+  if(r.status!==0) throw Error('Codex command failed: '+args.join(' '));
+}
+function checkDesktop() {
+  if(process.platform!=='win32') return;
+  // A standalone codex.exe CLI or app-server is not the Electron desktop app.
+  const script=String.raw`
+    $desktop=Get-Process -Name ChatGPT,Codex -ErrorAction SilentlyContinue |
+      Where-Object { $_.ProcessName -eq 'ChatGPT' -or $_.MainWindowHandle -ne 0 -or $_.Path -match '\\app\\Codex\.exe$' }
+    if ($desktop) { exit 10 }
+    exit 0`;
+  const shell=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+  const r=spawnSync(shell,['-NoProfile','-NonInteractive','-Command',script],
+    {windowsHide:true,timeout:10000,stdio:'ignore'});
+  const hint='Fully quit ChatGPT Desktop, including the tray app, before switching plugins.';
+  if(r.status===10) throw Error(hint+' Run this command again in a separate PowerShell window. No plugin changes made.');
+  if(r.status!==0) console.warn('Could not check for ChatGPT Desktop. '+hint);
+}
+function removeOldPlugin(id) {
+  try { cli(['plugin','remove',id]); }
+  catch(e) {
+    throw Error(e.message+'\nThe replacement was installed. Fully quit ChatGPT Desktop, including the tray app. '+
+      'Check codex plugin list. If the old plugin is still installed, retry only this command:\n  codex plugin remove '+id);
+  }
+}
+async function hostCheck() {
+  const child=spawn(cmd,['app-server','--listen','stdio://'],{cwd:root,windowsHide:true,stdio:['pipe','pipe','ignore']});
+  const closed=new Promise(resolve=>child.once('close',resolve));
+  const send=m=>child.stdin.write(JSON.stringify(m)+'\n');
+  const stop=setTimeout(()=>child.kill(),30000);
+  try {
+    const lines=createInterface({input:child.stdout});
+    send({id:1,method:'initialize',params:{clientInfo:{name:'mdz_viewer_check',version:'0.2.0'},capabilities:{experimentalApi:true}}});
+    for await (const line of lines) {
+      const m=JSON.parse(line);
+      if(m.error) throw Error(m.error.message);
+      if(m.id===1) {
+        send({method:'initialized'});
+        send({id:2,method:'mcpServerStatus/list',params:{serverName:'mdz-viewer'}});
+      } else if(m.id===2) {
+        const server=m.result.data.find(s=>s.name==='mdz-viewer');
+        if(!server) throw Error('Plugin absent from Codex. Check the active profile.');
+        if(server.toolsError) throw Error(server.toolsError);
+        const found=Object.values(server.tools).find(t=>t.name==='mdz_open');
+        if(!found) throw Error('Missing mdz_open tool.');
+        console.log('PASS  Codex app-server discovered mdz_open',JSON.stringify(found._meta ?? {}));
+        return;
+      }
+    }
+    throw Error('App server stopped or timed out.');
+  } finally {
+    clearTimeout(stop);
+    child.stdin.end();
+    child.stdout.resume();
+    // Let the temporary app server release Windows cache handles before removal.
+    const shutdown=setTimeout(()=>child.kill(),10000);
+    try { await closed; } finally { clearTimeout(shutdown); }
+  }
+}
+
+try {
+  assert.match(checkServer(),/MDZ Viewer/);
+  const action=process.argv[2];
+  if(action==='--replace-probe'||action==='--restore-probe') checkDesktop();
+  const viewer='mdz-viewer@mdz-viewer-local', probe='mdz-probe@mdz-local';
+  if(action==='--restore-probe'){
+    cli(['plugin','add',probe]);
+    removeOldPlugin(viewer);
+    console.log('Probe restored. Restart Desktop.');
+  } else if(action==='--install'||action==='--replace-probe'){
+    if(!existsSync(join(root,'.agents','plugins','marketplace.json'))) throw Error('Extract the whole package first.');
+    cli(['plugin','marketplace','add',root]);
+    cli(['plugin','add',viewer]);
+    console.log('Viewer installed. Checking the Codex app server.');
+    await hostCheck();
+    if(action==='--replace-probe') removeOldPlugin(probe);
+    console.log('Restart Desktop and open Inside-MDZ.mdz using a local file link.');
+  } else if(action==='--host') await hostCheck();
+  else if(action) throw Error('Use --install, --replace-probe, --host or --restore-probe.');
+} catch(e) {
+  console.error('FAIL ',e.message);
+  process.exit(1);
+}

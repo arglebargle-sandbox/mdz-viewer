@@ -1,0 +1,20 @@
+{
+  "name": "mdz-viewer-local",
+  "interface": {
+    "displayName": "MDZ Viewer Local"
+  },
+  "plugins": [
+    {
+      "name": "mdz-viewer",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

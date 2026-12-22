@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.mdz binary
+plugin/viewer.html -text linguist-generated=true
+plugin/THIRD_PARTY_NOTICES.txt -text linguist-generated=true
