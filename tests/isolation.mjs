@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {targetFor,verifyRelease} from '../scripts/targets.mjs';
 import {packageFiles} from '../scripts/package-files.mjs';
+import {checkFileParams} from './file-params.mjs';
 
 const release=targetFor(false), dev=targetFor(true);
 for(const key of ['name','tool','uri','marketplace','extension']) assert.notEqual(release[key],dev[key]);
@@ -32,7 +33,7 @@ for(const target of [release,dev]) {
   const dir=target.folder+'/';
   assert.equal(json(dir+'.codex-plugin/plugin.json').name,target.name);
   assert.equal(json(dir+'.codex-plugin/plugin.json').version,target.version);
-  assert.deepEqual(Object.keys(json(dir+'.mcp.json').mcpServers),[target.name]);
+  assert.deepEqual(Object.keys(json(dir+'.mcp.json').mcpServers),target.dev?[target.name,'mdz-file-params']:[target.name]);
   assert.equal(json(dir+'target.json').extension,target.extension);
   assert.deepEqual(files[dir+'server.mjs'],readFileSync('plugin/server.mjs'));
   const html=files[dir+'viewer.html'].toString();
@@ -42,12 +43,17 @@ for(const target of [release,dev]) {
   assert.equal(html.includes('mdz-diagnostics'),target.dev);
   assert.equal(html.includes('sourceURL=mdz-viewer-dev.js'),target.dev);
   if(target.dev) {
+    assert.deepEqual(files[dir+'file-params.mjs'],readFileSync('dev/file-params.mjs'));
+    checkFileParams(target,json(dir+'.mcp.json').mcpServers['mdz-file-params']);
     const map=json('mdz-viewer-dev.js.map');
     for(const file of ['src/app.js','dev/entry.js','dev/webmcp/tools.js']) {
       const index=map.sources.indexOf(file);
       assert.ok(index>=0 && map.sourcesContent[index]===readFileSync(file,'utf8'));
     }
   } else {
+    const devMarkers=/openai\/fileParams|mdz-file-params|mdz_dev_file_params|window\.openai\.(?:selectFiles|getFileDownloadUrl)/;
+    for(const [path,data] of Object.entries(files))
+      assert.ok(!devMarkers.test(data.toString('utf8')),'Development file input in '+path);
     assert.deepEqual(Object.keys(files).sort(),[
       '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','install.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
       'plugin/.codex-plugin/plugin.json','plugin/.mcp.json','plugin/target.json',

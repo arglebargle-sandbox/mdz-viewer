@@ -76,6 +76,12 @@ try {
   const action=(action,index=1)=>call(frame,'mdz_dev_action',{action,index});
   const search=input=>call(frame,'mdz_dev_search',input);
   assert.equal((await state()).page,'index.md');
+  assert.equal((await state()).filePicker,false);
+  assert.equal((await state()).fileDownloadUrl,false);
+  await frame.evaluate(()=>{window.openai={selectFiles(){throw Error()},getFileDownloadUrl(){throw Error()}};});
+  assert.equal((await state()).filePicker,true);
+  assert.equal((await state()).fileDownloadUrl,true);
+  await frame.evaluate(()=>{delete window.openai;});
   assert.ok((await action('inspect_image')).error);
   for(const index of [1,2]) {
     assert.ok((await action('inspect_diagram',index)).inspection);

@@ -25,6 +25,8 @@ export function diagnostics(signal) {
       images:document.querySelectorAll('article img[role=button]').length,
       diagrams:document.querySelectorAll('article figure.diagram').length,
       clipboardWritePolicy:document.featurePolicy?.allowsFeature('clipboard-write')??null,
+      filePicker:typeof window.openai?.selectFiles==='function',
+      fileDownloadUrl:typeof window.openai?.getFileDownloadUrl==='function',
       lastShortcut
     };
   }
@@ -33,7 +35,9 @@ export function diagnostics(signal) {
     const s=state();
     output.textContent='Scroll '+s.y+' px · Search focus '+(s.searchFocus?'yes':'no')+
       ' · Clipboard policy '+(s.clipboardWritePolicy===null?'unknown':s.clipboardWritePolicy?'allowed':'blocked')+
-      ' · Last shortcut '+lastShortcut+' · Tool calls '+calls;
+      ' · Last shortcut '+lastShortcut+' · Tool calls '+calls+
+      ' · Library picker '+(s.filePicker?'available':'unavailable')+
+      ' · File URL helper '+(s.fileDownloadUrl?'available':'unavailable');
   }
   box.ontoggle=refresh;
   const timer=setInterval(refresh,350);

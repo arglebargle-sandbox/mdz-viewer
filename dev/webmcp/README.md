@@ -14,6 +14,19 @@ For your own test, copy an archive and change only the copy's extension, for exa
 
 If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
 
+## Chat attachment experiment (0.5.0-alpha.1)
+
+Windows Desktop opened the local `Orbit-Notes.mdz` in MDZ Viewer 0.4.1. A Windows `sandbox:` link to a byte-identical copy showed “Archive previews aren't supported yet”. The Library link showed “Preview not available”. These results cover this Desktop setup. Cloud-generated attachments need a separate test.
+
+The [file entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md) receives a name and an opaque resource URI. The [file input declaration](https://developers.openai.com/plugins/reference#define-file-inputs) asks ChatGPT to supply attachment metadata when calling a tool. It does not register a click handler.
+
+1. Install this development build and restart Desktop. Attach the original `Orbit-Notes.mdz` from Library to a message. Use a non-sensitive sample.
+2. Ask the agent to call `mdz_dev_file_params` once with that attachment. If the host cannot supply the file input, stop and report that fact. Never paste, fabricate or look up a download URL or file ID for this test.
+3. Look for `fileIdPresent` and `httpsUrlPresent` both true and `bytesRead` equal to zero. The optional `mdzName` and `zipMime` flags are null when the host omits the corresponding metadata. This checks only the shape of the input. The separate `mdz-file-params` server never fetches the URL, opens a preview or returns the supplied identifiers, URL or filename.
+4. Separately, open a local `.mdzdev` sample. Expand **DEV** or read `mdz_dev_state` to see whether the frame exposes `selectFiles` and `getFileDownloadUrl`. The viewer checks for these functions without calling them.
+
+The attachment tool runs over MCP independently of the three WebMCP controls. The installer's host check verifies the viewer registration. Confirm attachment tool discovery separately in the chat.
+
 ## WebMCP tools
 
 | Tool | Example input | Result |

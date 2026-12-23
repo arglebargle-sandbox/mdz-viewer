@@ -4,7 +4,7 @@ import {join} from 'node:path';
 export const json=file=>JSON.parse(readFileSync(file,'utf8'));
 export function targetFor(dev) {
   const target=json(dev?'dev/target.json':'plugin/target.json');
-  const {version}=json('package.json');
+  const version=target.version??json('package.json').version;
   const root=dev?'dist/dev':'.';
   const folder=dev?'plugin-dev':'plugin';
   return {...target,dev,version,root,folder,dir:join(root,folder),marketplace:target.name+'-local'};

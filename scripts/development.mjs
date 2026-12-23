@@ -18,7 +18,11 @@ export function prepareDevelopment(target) {
     mcpServers:'./.mcp.json',interface:{displayName:title,shortDescription:'Read .mdzdev files and test viewer controls',
       category:'Developer Tools',capabilities:['Interactive','Read']}
   });
-  save(join(dir,'.mcp.json'),{mcpServers:{[name]:{command:'bun',args:['./server.mjs'],cwd:'.'}}});
+  save(join(dir,'.mcp.json'),{mcpServers:{
+    [name]:{command:'bun',args:['./server.mjs'],cwd:'.'},
+    'mdz-file-params':{command:'bun',args:['./file-params.mjs'],cwd:'.'}
+  }});
+  copyFileSync('dev/file-params.mjs',join(dir,'file-params.mjs'));
   copyFileSync('dev/target.json',join(dir,'target.json'));
   copyFileSync('plugin/server.mjs',join(dir,'server.mjs'));
   copyFileSync('check.mjs',join(root,'check.mjs'));

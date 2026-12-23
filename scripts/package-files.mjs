@@ -9,7 +9,7 @@ export function packageFiles(target) {
   const paths=['.agents/plugins/marketplace.json','README.md','check.mjs','install.mjs',
     ...['.codex-plugin/plugin.json','.mcp.json','target.json','server.mjs','viewer.html','THIRD_PARTY_NOTICES.txt']
       .map(path=>folder+'/'+path)];
-  if(dev) paths.push('mdz-viewer-dev.js.map');
+  if(dev) paths.push('mdz-viewer-dev.js.map',folder+'/file-params.mjs');
   else paths.push('ROADMAP.md');
   const files=Object.fromEntries(paths.map(path=>[path,readFileSync(join(root,path))]));
   for(const base of ['Inside-MDZ','Orbit-Notes','routing-test']) files[base+extension]=fixture(base+'.mdz');
