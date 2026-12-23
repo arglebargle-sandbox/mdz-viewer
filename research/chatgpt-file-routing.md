@@ -157,7 +157,19 @@ The user updated Desktop and opened the local Orbit Notes development sample. Th
 
 Bun reported "Module not found" for the installed link helper and diagnostic in the Work shell. Six files in the extracted development package matched the installed cache byte for byte, including both scripts. Running that package produced the direct link for D and passed simulated metadata, redaction and rejection checks. Direct execution from the cache remains unresolved.
 
-Opening the development sample verifies local rendering only. Repeat B, C and D in the updated client and attach the original Space item separately to check native file input.
+### 2026-12-22 - J follow-up - Production link routing
+
+The user identified three screenshots in order. All three outcomes matched the original Windows Desktop tests.
+
+| Test | Result after the update |
+| --- | --- |
+| B - Generated workspace file via `sandbox:` | Desktop showed "Archive previews aren't supported yet". |
+| C - Original Space link | Space showed "Preview not available" and offered a download. |
+| D - Absolute Windows path to B | MDZ Viewer opened the file under `outputs/mdz-routing-050/`. Live inspection confirmed `index.md`, "A clock in the sky", the orbital equation and the embedded note. |
+
+The follow-up message supplied a relative link to the existing B/D workspace file. Its 1,326 bytes matched the repository sample by SHA-256. Only the three screenshots carried attachment metadata. The archive reference supplied neither a Space item identifier nor the host file object required by `mdz_dev_file_params`, so no diagnostic call ran. The selection source remains unknown. This result does not demonstrate a transfer from Space.
+
+To isolate selection, send the original item from the Space picker in a separate message without a workspace link. Record the reference received before attempting retrieval.
 
 ## Next checks
 
@@ -167,6 +179,8 @@ Opening the development sample verifies local rendering only. Repeat B, C and D 
 - [x] Request the Space sample by name in a fresh chat. Discovery succeeded, retrieval remained blocked.
 - [x] Request a preview of an explicitly selected Space attachment in a fresh chat. Local copy creation failed without a reported cause.
 - [x] Compare default Codex permissions with Work. Record DNS, connector visibility and binary transfer availability separately.
+- [x] Repeat B, C and D after the Desktop update. Only D opened MDZ Viewer.
+- [ ] Check how the updated client delivers the original Space item when selected on its own.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
