@@ -116,6 +116,16 @@ The message showed an attachment labeled `Orbit-Notes(1)` and asked for a previe
 
 Neither G nor H produced a local preview. Only G reported a DNS failure. H used a different displayed filename from G's `Orbit-Notes.mdz`. The screenshots do not establish that the underlying items or failure causes were identical. For a controlled comparison, repeat both routes with the same Space item in a workspace where file transfers work.
 
+## 2026-12-22 · Network controls for the next transfer test
+
+The Windows shell in the investigation chat reported `CODEX_SANDBOX_NETWORK_DISABLED=1`. This is consistent with the DNS failure in G, but does not establish the effective policy in either fresh chat. No user or workspace settings were changed.
+
+- [Work code and shell access](https://learn.chatgpt.com/docs/sandboxing#how-permissions-work) has an optional **Settings → Data controls → Work network access → Allow public internet access** switch. The sandbox documentation describes it for cloud execution. Its effect on local Windows commands in Work is unverified.
+- [Windows sandbox permissions](https://learn.chatgpt.com/docs/windows/windows-sandbox) apply to the local command and its children. Where the Codex permission picker is available, prefer one-time approval for the transfer or a [named workspace profile](https://learn.chatgpt.com/docs/permissions) with network access. Browser permissions and app approvals are separate.
+- [Local managed policy](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security#local-networking-and-private-resources) can restrict command networking. An admin domain rule alone cannot enable networking in an offline sandbox.
+
+For test I, change one setting at a time. In a fresh chat, verify the execution location and effective shell network access before repeating G with the original item. Confirm the local copy against the known digest and inspect the breadcrumb. Restore the previous setting after the test.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
