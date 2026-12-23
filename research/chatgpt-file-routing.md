@@ -179,9 +179,19 @@ This establishes a usable local reference for this Space selection. It does not 
 
 The user repeated the Space attachment test in a fresh chat. The reply reported a Library reference with no local path. The attachment reader failed to reserve a workspace directory before downloading. No preview link was created. This trial did not reach DNS, archive validation or rendering.
 
-J and K show that a Space mention can arrive in different forms. An existing workspace copy may explain the difference. K did not independently verify the selected item's ID, the workspace contents, the client build or the plugin version. Prefer a verified local reference when supplied. Never assume a file with a matching name is the selected item.
+J and K show that a Space mention can arrive in different forms. J used `Orbit-Notes.mdz`. The fresh chat's prompt in K shows `Orbit-Notes(1).mdz`. Both the selected filename and chat changed, so this comparison cannot isolate workspace reuse. K did not independently verify the selected item's ID, the workspace contents, the client build or the plugin version. Prefer a verified local reference when supplied. Never assume a file with a matching name is the selected item.
 
-**Control in the original workspace.** PowerShell created a directory, and the installed Python 3.14 interpreter created a temporary subdirectory when invoked by absolute path. Both WindowsApps aliases (`python` and `python3`) failed to start. The test removed both temporary directories. K's reply did not identify its interpreter or underlying error, so the alias failures are only a lead.
+### K follow-up - Windows attachment reader diagnostics
+
+The fresh chat reported that workspace parent validation and directory creation succeeded. Its reader generated a POSIX heredoc in PowerShell. The parser rejected the command before Python could run, and the reader reported a generic directory reservation failure. No network request or MDZ viewer call occurred.
+
+| Stage | Evidence |
+| --- | --- |
+| Command parsing | In the original workspace, PowerShell 7.7.0 reproduced `MissingFileSpecification` and `RedirectionNotSupported` with the same heredoc syntax and a harmless Python body. This is the first failure. |
+| Interpreter startup | In both chats, the WindowsApps aliases `python3`, `python` and `py` failed with Win32 error 1920. Explicit paths to the installed `python.exe` and `python3.exe` worked. Both ran Python 3.14.11, read JSON from a PowerShell pipeline and created and removed temporary directories in the original workspace. |
+| Directory receipt | The fresh chat reported that the reader requires a leading slash and a Unix-style directory suffix. Both local probes returned drive-qualified paths without a leading slash. The reader did not reach this check in K. |
+
+The alias and receipt issues would remain after fixing the shell syntax alone. A Windows-compatible reader should pass stdin without POSIX shell syntax, resolve a runnable interpreter and validate containment using native paths. Preserve the first underlying error. These are host-side concerns. Keep them separate from the DNS failure during J's Library transfer and from the viewer's offline file handler.
 
 ## Next checks
 
@@ -194,7 +204,8 @@ J and K show that a Space mention can arrive in different forms. An existing wor
 - [x] Repeat B, C and D after the Desktop update. Only D opened MDZ Viewer.
 - [x] Verify the Space mention in the original workspace. The supplied path carried the original item's Library ID.
 - [x] Repeat the Space mention in a fresh Desktop chat. K received a Library reference without a local path.
-- [ ] In K's workspace, test directory creation independently and capture the first underlying error from the attachment reader if available.
+- [x] Isolate K's first failure. PowerShell rejected the reader command before Python started.
+- [ ] Select the original `Orbit-Notes.mdz` via `@` in a fresh Desktop chat. Record the supplied reference before any download and compare it with J.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.

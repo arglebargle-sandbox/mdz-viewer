@@ -59,8 +59,9 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Retest after the Windows Desktop update. Local development preview worked, both viewer file APIs remained unavailable and the original Space transfer still failed at DNS resolution.
 - [x] Repeat the three production link tests after the update. Only the absolute Windows path opened MDZ Viewer.
 - [x] Verify a Space `@` mention in the original chat. The supplied workspace path pointed to a pre-existing file with the original item's Library ID.
-- [x] Repeat the Space mention in a fresh Desktop chat. The chat received a Library reference and failed to reserve a local directory before downloading.
-- [ ] Isolate the directory reservation failure in the fresh chat, then verify retrieval and preview for the same Space item by name and by mention. Track setup and DNS failures separately.
+- [x] Test a Space mention in a fresh Desktop chat. K used `Orbit-Notes(1).mdz` and received a Library reference. J used the original `Orbit-Notes.mdz`.
+- [x] Isolate K's setup failure. PowerShell rejected the attachment reader's heredoc before Python started. Record interpreter and path compatibility separately from DNS.
+- [ ] Repeat J with the original Space item in a fresh Desktop chat. Compare references before downloading, then verify retrieval and preview by name and by mention when the host supports the transfer.
 - [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
 
 ### Work with the open archive
