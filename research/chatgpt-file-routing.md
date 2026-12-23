@@ -143,6 +143,22 @@ The user supplied the complete response from a separate Codex chat. These observ
 
 Work could identify the item in G. Codex could resolve a hostname after escalation in I. Neither demonstrated an authorized transfer of the requested bytes into the Windows workspace. Broader network permissions alone cannot supply the missing Library tool. Revisit remote preview when a supported file transfer is available.
 
+## 2026-12-22 — J - Windows Desktop update
+
+The user updated Desktop and opened the local Orbit Notes development sample. The exact client build was unavailable. The development package was 0.5.0-alpha.2. The local sample, repository archive and file used in B and D still matched the original SHA-256.
+
+| Check | Result after restart |
+| --- | --- |
+| Live development viewer | The panel showed "A clock in the sky" and the orbital equation. All three WebMCP tools registered. The state tool returned `ready: true` on `index.md`. |
+| Host file APIs | Both `filePicker` and `fileDownloadUrl` remained false in this frame. |
+| Work shell | `CODEX_SANDBOX_NETWORK_DISABLED=1`. Resolving `chatgpt.com` returned "No such host is known." |
+| Original Space item from C | Library prepared a transfer for the 1,326-byte archive. The transfer required a download and failed at DNS resolution. No local file was installed or verified. |
+| Attachment diagnostic | Desktop exposed `mdz_dev_file_params`. The message contained no new attachment. The separate Library transfer cannot establish a native `openai/fileParams` handoff. |
+
+Bun reported "Module not found" for the installed link helper and diagnostic in the Work shell. Six files in the extracted development package matched the installed cache byte for byte, including both scripts. Running that package produced the direct link for D and passed simulated metadata, redaction and rejection checks. Direct execution from the cache remains unresolved.
+
+Opening the development sample verifies local rendering only. Repeat B, C and D in the updated client and attach the original Space item separately to check native file input.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
