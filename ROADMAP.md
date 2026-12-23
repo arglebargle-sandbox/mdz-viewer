@@ -50,7 +50,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [ ] Click a genuinely cloud-generated `.mdz` link and record which preview opens.
 - [x] Verify that Desktop discovers `mdz_dev_file_params`. A Library mention supplied a reference without the required file ID and download URL.
 - [x] Check the live development frame for `selectFiles` and `getFileDownloadUrl`. Neither was exposed in the tested session.
-- [ ] Compare a direct attachment with a Library mention. Verify whether Desktop supplies the file input required to call the diagnostic.
+- [x] Compare a direct upload with a Library mention. Both exposed a filename and Library ID. Neither supplied a usable diagnostic input in the tested chat.
+- [ ] Test automatic retrieval into the workspace followed by a direct Windows link. DNS resolution blocked the first transfer.
 - [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
 
 ### Work with the open archive

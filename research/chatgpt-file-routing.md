@@ -76,11 +76,18 @@ The active Windows profile listed MDZ Viewer Dev 0.5.0-alpha.1 as enabled. The c
 
 The mention did not provide a valid tool input. No diagnostic call was made and no signed URL was requested. A direct attachment may behave differently. Compare it with a mention before drawing conclusions about Desktop support for file inputs.
 
+## 2026-12-22 · Direct attachment compared with a Library mention
+
+The direct upload appeared as `Orbit-Notes(1).mdz` with a different Library ID from the earlier mention. Both messages exposed the same two fields to the agent, a filename and `library_file_id`. Neither supplied the `file_id` and `download_url` pair required by `mdz_dev_file_params`. The tool remained discoverable. No valid call could be made in this session, so host-side argument injection remains untested. The separate chat attachment listing failed with error −32000.
+
+As a separate fallback, the Library connector prepared the newly uploaded item for a local copy. The transfer failed during DNS resolution before the archive could be verified or opened. No transfer credentials were forwarded to the plugin. A successful copy would allow the agent to offer a direct Windows link, but would still require an agent action before the click.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
 - [x] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags.
-- [ ] Repeat the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a direct upload of the byte-identical disk sample. Check whether an explicit Library attachment also differs from a mention if the client offers both.
+- [x] Compare the direct upload with the Library mention. Both surfaced Library references.
+- [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [ ] Test the [local link skill planned for 0.5.0](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a local path with spaces and verify that the breadcrumb identifies the generated archive.
 
