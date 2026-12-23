@@ -205,7 +205,13 @@ The release package now includes [local preview instructions](../plugin/skills/p
 | Handler registration | Both installed servers passed direct MCP tests. The separate app-server host check returned Windows error 5 for both, including a retry with the Bun installation directory first on PATH. Live Desktop activation of these packages remains unverified. |
 | Generated archive | The installed production helper and the extracted package's `--link` command produced identical links to `MDZ Link Tests/First Light.mdz`. The extracted viewer rendered both pages and math in a simulated Chrome host with no external requests. |
 
-The remaining end-to-end check needs the new production package installed in Desktop. Ask a fresh chat to create a local archive in a directory with spaces and include a preview link. Confirm the generated path, the direct link and the viewer breadcrumb.
+### 2026-12-22 - L - Live production preview of First Light
+
+All nine files in the production plugin matched their installed 0.5.0 counterparts by SHA-256. Bun 1.4.2 reported "Module not found" for the installed link helper in the Desktop chat shell. Node ran the same helper successfully and returned the direct link to `MDZ Link Tests/First Light.mdz`.
+
+The live MDZ Viewer panel showed "First light" on `index.md`. Following "Follow the light to Mars" opened `mars.md` with the rendered equation and its result of approximately 760 seconds. "Back to Earth" returned to `index.md`. No development WebMCP tools were exposed. The earlier isolated app-server error did not prevent this live preview.
+
+This archive was created in the existing investigation chat. Automatic selection during generation in a fresh chat still needs a separate check.
 
 ## Next checks
 
@@ -223,6 +229,7 @@ The remaining end-to-end check needs the new production package installed in Des
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
+- [x] Verify the generated First Light archive in the production side panel, including both internal links and the equation.
 - [ ] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a path with spaces and verify both helper invocation and the viewer breadcrumb.
 
 ## Updating this record
