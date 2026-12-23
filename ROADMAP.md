@@ -44,7 +44,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Ask for an existing local archive in a fresh Desktop chat. The returned link opened the requested file in MDZ Viewer.
 - [x] Include offline local preview links in the 0.5.0 production package. Support newly generated archives, existing files and local paths supplied by Desktop. Keep remote attachment experiments in the development package.
 - [x] Accept one absolute Windows archive path with `bun .\check.mjs --link`. Test generated files in paths with spaces, invalid inputs and installer verification of the packaged helper.
-- [ ] Generate a new archive in a fresh chat using a path with spaces. Verify that the bundled helper runs and the viewer breadcrumb identifies the generated file.
+- [x] Generate a new archive in a fresh Desktop chat using a path with spaces. The link opened the correct file in MDZ Viewer. The installed helper independently reproduced the link.
+- [ ] Confirm from a fresh chat's execution record whether it invoked the bundled helper automatically.
 
 **Cloud-generated archives and ChatGPT Library**
 

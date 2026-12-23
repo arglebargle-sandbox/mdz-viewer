@@ -213,6 +213,16 @@ The live MDZ Viewer panel showed "First light" on `index.md`. Following "Follow 
 
 This archive was created in the existing investigation chat. Automatic selection during generation in a fresh chat still needs a separate check.
 
+### 2026-12-22 - M - Fresh chat generation and one-click preview
+
+**Passed for the user-visible workflow.** A fresh Windows Desktop chat received a plain-language request for a two-page lunar eclipse archive, a diagram, an equation, internal links and a local preview link. The prompt specified the folder and filename without naming the plugin or prescribing link syntax.
+
+The chat returned a direct Windows link with angle brackets around the destination. The user's screenshot showed the production MDZ Viewer breadcrumb ending in `Astronomy Notes / Lunar Eclipse.mdz`, the heading "When Earth shadows the Moon" on `index.md` and the diagram rendered by Pele in Auto mode.
+
+The installed 0.5.0 helper independently produced the same link for the 1,823-byte file. A simulated Desktop handoff in Chrome using the installed viewer and that exact archive passed both Pele and Mermaid.js rendering, display math on `magnitude.md` and all four internal links. No external requests or page errors occurred.
+
+The matching output does not establish which command the fresh chat ran. The test covers a locally generated archive. Space retrieval and cloud-generated links remain separate cases.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
@@ -230,7 +240,8 @@ This archive was created in the existing investigation chat. Automatic selection
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
 - [x] Verify the generated First Light archive in the production side panel, including both internal links and the equation.
-- [ ] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a path with spaces and verify both helper invocation and the viewer breadcrumb.
+- [x] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat and verify the viewer breadcrumb with spaces in both path components.
+- [ ] Verify automatic helper invocation from a fresh chat's execution record.
 
 ## Updating this record
 
