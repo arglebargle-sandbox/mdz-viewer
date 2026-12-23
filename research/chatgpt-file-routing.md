@@ -4,7 +4,17 @@
 
 **For a file already on the Windows machine, use its absolute path in the chat link.** On the tested ChatGPT Desktop build, clicking that link opened MDZ Viewer in the side panel without a manual download or extraction. The same file linked with `sandbox:` opened Desktop's built-in archive preview.
 
-The remaining question is whether a file held only in ChatGPT can reach the viewer without manual file management. Keep direct link clicks, explicit tool calls and in-viewer file selection separate when evaluating that question.
+## Results at 0.5.0
+
+| Starting point | Observed behavior | Evidence |
+| --- | --- | --- |
+| Existing local file or archive generated on this PC | An absolute Windows link opened MDZ Viewer, including paths with spaces. | A, D, E, F, L, M |
+| Same local file linked with `sandbox:` | Desktop showed its built-in archive preview. | B, D, J |
+| Direct Space link | Space showed “Preview not available”. | C, G, J |
+| Space item selected with `@` | One chat supplied an existing workspace path. A fresh chat with a different item supplied only a Library reference. | J, K |
+| Remote-only archive | No verified transfer into the Windows workspace. Directory setup and DNS failed at different stages in different tests. | G–K |
+
+In M, the fresh chat returned a working link without instructions about the plugin or link syntax. We reproduced the link with the installed helper, but the command used in that chat remains unknown. The entries below preserve observations from each build. See [Next checks](#next-checks) for outstanding tests.
 
 ## 2026-12-22 · Desktop link tests
 
@@ -86,11 +96,11 @@ As a separate fallback, the Library connector prepared the newly uploaded item f
 
 The development plugin now bundles [preview-mdz](../dev/skills/preview-mdz/SKILL.md). The agent can link an existing Windows file or request a private workspace copy through the host's authorized Library transfer. The regular viewer handles the resulting `.mdz` link. Selecting a Library link directly still follows Desktop's own routing.
 
-The [link helper](../dev/skills/preview-mdz/scripts/link.mjs) checks the local drive path, file type, 24 MiB limit, ZIP header and end record. The transfer workflow passes the destination directory for a containment check and a trusted SHA-256 when available. The helper has no network client. An incomplete transfer or an ambiguous file selection must never fall back to another file with the same name.
+The [shared link helper](../plugin/skills/preview-mdz-local/scripts/link.mjs) checks the local drive path, file type, 24 MiB limit, ZIP header and end record. The transfer workflow passes the destination directory for a containment check and a trusted SHA-256 when available. The helper has no network client. An incomplete transfer or an ambiguous file selection must never fall back to another file with the same name.
 
 - **Verified locally.** Codex CLI 0.178.0 upgraded alpha.1 to alpha.2 in an isolated profile. The app server listed the bundled skill as enabled. The installed helper emitted the same space-containing link format as E. All 18 staged files matched the ZIP. The production runtime matched 0.4.1.
 - **Simulated.** [Transfer checks](../tests/preview-links.mjs) used a local copy of the known sample. They covered destination containment, matching and incorrect checksums, truncated files, long ZIP comments and invalid paths. A separate dry run of the DNS failure produced an explanation without a guessed link.
-- **Pending.** The Windows executor reported networking disabled. The prior Library transfer failed at DNS resolution. No successful cloud retrieval or fresh Desktop chat invocation has been observed. CLI discovery alone does not establish automatic selection in a new chat.
+- **At the time of the alpha.2 rehearsal**, the Windows executor reported networking disabled. The prior Library transfer failed at DNS resolution. Tests F and M later confirmed working local links from fresh chats.
 
 ## 2026-12-22 · F — Fresh Desktop chat with an existing local file
 
@@ -211,7 +221,7 @@ All nine files in the production plugin matched their installed 0.5.0 counterpar
 
 The live MDZ Viewer panel showed "First light" on `index.md`. Following "Follow the light to Mars" opened `mars.md` with the rendered equation and its result of approximately 760 seconds. "Back to Earth" returned to `index.md`. No development WebMCP tools were exposed. The earlier isolated app-server error did not prevent this live preview.
 
-This archive was created in the existing investigation chat. Automatic selection during generation in a fresh chat still needs a separate check.
+This archive was created in the existing investigation chat. Test M covers generation in a fresh chat.
 
 ### 2026-12-22 - M - Fresh chat generation and one-click preview
 

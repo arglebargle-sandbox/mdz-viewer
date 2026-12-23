@@ -1,6 +1,6 @@
 # MDZ Viewer
 
-Read local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. Search across Markdown pages, follow internal links and inspect images, Mermaid diagrams and tables without unpacking the archive.
+Open local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. With **MDZ Viewer 0.5.0**, you can ask for a preview link to an existing `.mdz` or to one ChatGPT saves on your computer.
 
 The viewer renders offline, blocks remote images and leaves the archive unchanged. Its only MCP tool is the `.mdz` file handler. A local helper checks archives and formats preview links without uploading or extracting files.
 
@@ -20,13 +20,19 @@ Starting with 0.4.1, the new installer handles upgrades from older releases with
 
 ## Open a local archive
 
-In a Windows Desktop chat, ask for a preview link and give the full path. Click the returned filename and choose **MDZ Viewer** if prompted. Try a request like this one.
+In a Desktop chat on the same computer, try either request. For an existing file, substitute its full Windows path.
 
-> Give me a preview link for C:\Notes\Orbit Notes.mdz
+> Give me a preview link for `C:\Notes\Orbit Notes.mdz`.
 
-For an archive generated in the chat, ask to save it locally and include a preview link. The file must stay on this computer at that path. A Space selection works for local preview only when Desktop supplies an accessible local file. A Space link by itself opens Desktop's own preview.
+> Create a two-page MDZ about lunar eclipses with a Mermaid diagram, an equation and links between the pages. Save it locally as `Astronomy Notes\Lunar Eclipse.mdz` and give me a preview link.
 
-To generate the Markdown yourself, run either command from the extracted folder. The first prints both sample links. The second checks one file and prints its link.
+Click the returned filename and choose **MDZ Viewer** if prompted. Check the folder and filename in the side panel. Keep the archive at that path for the link to keep working.
+
+**Space and attachments.** A Space link opens Desktop's own preview. Selecting a file with `@` can supply a local path or just a Library reference. The production plugin needs a local file. If Desktop supplies only a reference, save a copy locally and use its full path.
+
+### Print a link from PowerShell
+
+Run either command in the extracted folder. The first prints both sample links. The second checks one archive and prints its link. Paste the Markdown into a local chat and ask ChatGPT to return it unchanged as a clickable link.
 
 ```powershell
 bun .\check.mjs --link
@@ -39,7 +45,7 @@ The helper checks the extension, file size and ZIP boundaries. The viewer checks
 [Orbit Notes.mdz](<C:/Notes/Orbit Notes.mdz>)
 ```
 
-If Desktop shows **Archive previews aren't supported yet** or **Couldn't load this file**, check the link. A `sandbox:/C:/...` link can open the built-in archive preview or fail before the plugin loads. Use the direct drive path above. Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
+Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
 
 ## Try the samples
 
@@ -72,7 +78,7 @@ Each view allows three levels of embeds, 24 embedded pages and 4 MiB of addition
 | Action | Controls |
 | --- | --- |
 | Search all pages | Press `/`, type a phrase, then use ↑, ↓ and Enter. Matches include code and page names. Select **Show more results** after 100 matches. |
-| Jump to a section | Press `O` for **Contents**. The outline tracks your position. Use the chevrons to fold sections. |
+| Jump to a section | Press lowercase `o` for **Contents**. The outline tracks your position. Use the chevrons to fold sections. |
 | Back or forward | Use the toolbar arrows or Alt+← and Alt+→. |
 | Inspect a graphic | Click an image or choose **Expand** above a diagram. Drag to pan, scroll or press +/− to zoom, and press 0 to reset. |
 | Read a wide table | Choose **Expand table** and scroll in either direction. |
@@ -83,6 +89,9 @@ Shortcuts depend on Desktop passing the key to the viewer. If typing after openi
 
 ## Troubleshooting
 
+- **Archive previews aren't supported yet** or **Couldn't load this file** - A `sandbox:/C:/...` link can open Desktop's built-in archive preview or fail before the viewer loads. Ask for a direct Windows path link or [print one from PowerShell](#print-a-link-from-powershell).
+- **Module not found** - If Bun cannot load the helper from the installed plugin cache, the chat can retry with Node.js if available. You can also run `bun .\check.mjs --link` with the archive's absolute path from the extracted package.
+- **Path rejected** - Use a local drive path. The helper rejects network shares, URL fragments such as `#`, and encoded sequences such as `%20`. Use literal spaces.
 - **Missing viewer** — Check `codex plugin list -m mdz-viewer-local`. This checks the local marketplace even when the global catalog lookup stalls. If installed, run `bun .\check.mjs --host` in the installation folder to retry discovery. Run `bun .\check.mjs` alone to test the plugin without installing it.
 - **Access denied during removal** — Exit the Desktop tray app and retry in a separate PowerShell window.
 - **Large archives** — Limits are 24 MiB compressed, 64 MiB uncompressed, 4,096 entries, 16 MiB per entry and 2 MiB per Markdown page. Desktop may impose lower limits.

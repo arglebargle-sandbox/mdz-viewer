@@ -1,7 +1,33 @@
 # Publishing MDZ Viewer
 
-1. Update the version in `package.json`, `package-lock.json` and `plugin/.codex-plugin/plugin.json`. Update the roadmap and installation notes. Check that the only tracked archives are the two public samples (`Inside-MDZ.mdz` and `Orbit-Notes.mdz`) and the `routing-test.mdz` fixture.
-2. Run `npm ci`, `bun run test` and `bun run package`. Review changes to the bundled HTML and third-party notices. Extract the ZIP to a clean folder and run `bun .\check.mjs` there. Test the sample in Desktop using a direct Windows link. Follow the [development guide](../dev/webmcp/README.md) for the WebMCP checks.
-3. Write release notes in `.github/releases/vX.Y.Z.md`. Record the SHA-256 of the verified ZIP in `.github/releases/vX.Y.Z.sha256` using two spaces between the lowercase hash and the filename without a directory. In PowerShell, use `Get-FileHash .\dist\MDZ-Viewer-X.Y.Z.zip`.
-4. After approval, push a commit to `main` with the exact subject `Release MDZ Viewer X.Y.Z` that adds the release notes. The workflow packages the checked-in production bundle, checks its digest and creates the tag and release at that commit. Existing releases are never overwritten by the workflow.
-5. Check the published tag, release notes and ZIP digest. The development ZIP stays local.
+## Prepare and test
+
+1. Match the version in `package.json`, the root entries in `package-lock.json` and `plugin/.codex-plugin/plugin.json`. The development version lives separately in `dev/target.json`.
+2. Update the [README](../README.md) and [roadmap](../ROADMAP.md) before packaging. Both ship in the production ZIP. Check that the tracked archives are limited to `Inside-MDZ.mdz`, `Orbit-Notes.mdz` and `routing-test.mdz`.
+3. With Node.js 24, npm, Bun and Chrome available, run `npm ci`, `bun run test` and `bun run package`. Review the bundled HTML, notices and package file list. Follow the [development guide](../dev/webmcp/README.md) for the separate WebMCP checks.
+4. Extract the production ZIP into a clean Windows folder with spaces. Run the checks below there. Expect a passing handler test, two sample links, then one direct Windows link with angle brackets.
+
+```powershell
+bun .\check.mjs
+bun .\check.mjs --link
+bun .\check.mjs --link (Resolve-Path -LiteralPath '.\Orbit-Notes.mdz').Path
+```
+
+5. Test the [upgrade procedure](../README.md#install-or-update-on-windows) and restart Desktop. In a fresh chat, ask for a locally generated archive with spaces in its name and a preview link. Click it and verify the breadcrumb, page navigation, diagram and math. Record results in the [research log](../research/chatgpt-file-routing.md).
+
+## Prepare release files
+
+Write `.github/releases/vX.Y.Z.md` and `.github/releases/vX.Y.Z.sha256`. The checksum file uses the lowercase SHA-256, two spaces and the ZIP filename without its directory. Run this from the repository root to print the line for the current version.
+
+```powershell
+$version = (Get-Content -Raw .\package.json | ConvertFrom-Json).version
+$zip = "MDZ-Viewer-$version.zip"
+$hash = (Get-FileHash -LiteralPath ".\dist\$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  $zip"
+```
+
+Rebuild and recheck the digest after any change to [packaged files](../scripts/package-files.mjs), including documentation. Run `node package.mjs` to reproduce the ZIP from the checked-in production bundle as CI does.
+
+## Publish after approval
+
+The [release workflow](workflows/release.yml) requires a push to `main` that changes a release notes Markdown file and has the exact head commit subject `Release MDZ Viewer X.Y.Z`. It checks the package digest before creating the tag and release. Verify the published tag, notes and ZIP digest. Keep the development ZIP local.

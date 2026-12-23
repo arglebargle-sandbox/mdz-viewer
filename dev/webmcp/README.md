@@ -14,7 +14,7 @@ For your own test, copy an archive and change only the copy's extension, for exa
 
 If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
 
-## Preview links (0.5.0-alpha.3)
+## Preview links in 0.5.0-alpha.3
 
 Keep the regular viewer installed to open `.mdz` links. The production plugin supplies local links starting with 0.5.0. The development plugin requires an explicit request for its separate attachment experiment. Upgrade older development builds to avoid competing automatic triggers.
 
@@ -22,11 +22,13 @@ Keep the regular viewer installed to open `.mdz` links. The production plugin su
 2. In a separate test, select a non-sensitive Library archive and ask `Use $preview-mdz to test a preview link for this attachment`. If the host can retrieve it, the agent verifies the local copy and returns a link. This leaves a copy in the chat workspace. The original Library link still opens the host preview.
 3. If transfer fails, expect an explanation without a link to an unrelated file. A local preview should still work offline.
 
-The bundled Bun helper checks for a regular MDZ file within the 24 MiB limit and checks the ZIP header and end record. For a transferred file it checks the destination directory and optionally verifies a trusted SHA-256. It does not fetch URLs or extract files. The viewer checks archive contents when you click the link.
+Both builds use the same link helper. It checks the file type, 24 MiB size limit, ZIP header and end record. For a transferred file it checks the destination directory and optionally verifies a trusted SHA-256. It does not fetch URLs or extract files. The viewer checks archive contents when you click the link.
 
-## Chat attachment experiment (0.5.0-alpha.1)
+If Bun reports **Module not found** for the installed helper, try Node.js with the same script and arguments. In a source checkout, the shared script lives under `plugin/skills/preview-mdz-local/scripts/`. The development build copies it into the development package. Only the production package accepts an archive argument after `--link`.
 
-For a locally generated archive, link directly to its absolute Windows path, for example `[Orbit-Notes.mdz](C:/Tools/Orbit-Notes.mdz)`. On Windows Desktop with MDZ Viewer 0.4.1, this opened the viewer in one click. A `sandbox:` link to the same file opened the built-in archive preview. See `research/chatgpt-file-routing.md` in the source repository for the test results and open questions.
+## Chat attachment experiment
+
+Test attachment delivery separately from clicking a link. On the tested Windows client, a Space link opened the built-in preview. An `@` selection supplied either a workspace path or a Library reference. Neither case demonstrated automatic delivery of a remote archive. See the [routing tests](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md) for the observations and remaining questions.
 
 The [file entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md) receives a name and an opaque resource URI. The [file input declaration](https://developers.openai.com/plugins/reference#define-file-inputs) asks ChatGPT to supply attachment metadata when calling a tool. It does not register a click handler.
 
@@ -41,7 +43,7 @@ The attachment tool runs over MCP independently of the three WebMCP controls. Th
 
 | Tool | Example input | Result |
 | --- | --- | --- |
-| `mdz_dev_state` | `{}` | Current page, scroll offset, history, search focus, match and graphic counts, inspection state, last shortcut and clipboard policy. |
+| `mdz_dev_state` | `{}` | Current page, scroll offset, history, search focus, match and graphic counts, inspection state, last shortcut, clipboard policy, file picker and download API availability. |
 | `mdz_dev_search` | `{"query":"illustration","result":2}` | Search all pages and open a match. Omit `result` for counts only. |
 | `mdz_dev_action` | `{"action":"inspect_diagram","index":2}` | Activate a viewer control on the current page. |
 
@@ -50,6 +52,8 @@ Queries accept 1–128 characters. Result and graphic indices start at 1 and sto
 To test native input, focus the viewer and press **/**. Check search focus and the last shortcut in **DEV**. Test **Copy** by pasting into a scratch editor. Clipboard policy alone cannot confirm that copying worked. The tools do not read or write the clipboard, simulate keypresses, or open arbitrary file paths.
 
 ## Desktop verification
+
+For a production check, ask a fresh Desktop chat to generate a local archive with spaces in the folder and filename. Click the returned link, compare the breadcrumb with the requested path, and follow the internal links. Test M passed this workflow with 0.5.0. To verify automatic helper invocation, inspect the command record separately. The link text alone cannot identify its producer.
 
 In the Windows Desktop panel, the 0.3.0 sample registered all three tools. The live test covered both diagram renderers, renderer switching, table expansion, the packaged SVG, zoom, search highlighting, Back, Forward and Reload. Reload retained the reading position and cleared history.
 
