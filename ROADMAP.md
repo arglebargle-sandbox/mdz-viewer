@@ -54,7 +54,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Compare a direct upload with a Library mention. Both exposed a filename and Library ID. Neither supplied a usable diagnostic input in the tested chat.
 - [x] Add an agent-assisted Library workflow to the development build. Use the host transfer receipt, verify the destination and check the source hash when available. Test with a simulated transfer.
 - [x] Find the Space archive by name in a fresh chat. The fallback link opened the native Space preview.
-- [ ] Verify live retrieval into the workspace followed by a direct Windows link. Both the initial transfer and the fresh chat reported DNS failures.
+- [x] Test explicit Space attachment in a fresh chat. The chat reported it could not create a local copy and returned no preview link.
+- [ ] Verify live retrieval and preview using the same Space item for both selection methods. Lookup by name reported a DNS failure. The explicit attachment failure remains unexplained.
 - [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
 
 ### Work with the open archive

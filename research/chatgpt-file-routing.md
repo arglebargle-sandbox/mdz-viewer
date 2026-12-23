@@ -110,13 +110,19 @@ The user asked “Give me a preview link for Orbit-Notes.mdz in my ChatGPT Space
 
 The screenshots confirm filename discovery and the fallback destination. They do not establish the cause of the DNS failure or verify the remote bytes. Test H changes how the file is selected so we can see whether explicit selection also changes delivery.
 
+## 2026-12-22 · H — Explicit Space attachment in a fresh chat
+
+The message showed an attachment labeled `Orbit-Notes(1)` and asked for a preview link. The chat reported that it could not create a local preview copy and asked for a full Windows path. It returned no link, so there was no click or viewer rendering to assess.
+
+Neither G nor H produced a local preview. Only G reported a DNS failure. H used a different displayed filename from G's `Orbit-Notes.mdz`. The screenshots do not establish that the underlying items or failure causes were identical. For a controlled comparison, repeat both routes with the same Space item in a workspace where file transfers work.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
 - [x] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags.
 - [x] Compare the direct upload with the Library mention. Both surfaced Library references.
 - [x] Request the Space sample by name in a fresh chat. Discovery succeeded, retrieval remained blocked.
-- [ ] H — In another fresh chat, select the Space sample with `@` and ask for a preview of the attached MDZ. Record the reported transfer result and the destination of any returned link.
+- [x] Request a preview of an explicitly selected Space attachment in a fresh chat. Local copy creation failed without a reported cause.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
