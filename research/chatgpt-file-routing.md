@@ -167,9 +167,13 @@ The user identified three screenshots in order. All three outcomes matched the o
 | C - Original Space link | Space showed "Preview not available" and offered a download. |
 | D - Absolute Windows path to B | MDZ Viewer opened the file under `outputs/mdz-routing-050/`. Live inspection confirmed `index.md`, "A clock in the sky", the orbital equation and the embedded note. |
 
-The follow-up message supplied a relative link to the existing B/D workspace file. Its 1,326 bytes matched the repository sample by SHA-256. Only the three screenshots carried attachment metadata. The archive reference supplied neither a Space item identifier nor the host file object required by `mdz_dev_file_params`, so no diagnostic call ran. The selection source remains unknown. This result does not demonstrate a transfer from Space.
+### 2026-12-22 - J follow-up - Space mention with an existing workspace copy
 
-To isolate selection, send the original item from the Space picker in a separate message without a workspace link. Record the reference received before attempting retrieval.
+The user confirmed selecting the archive from Space via `@`. The message exposed the archive as a relative link to the existing B/D workspace file. Only the three screenshots carried separate attachment metadata. No host file object reached the chat for `mdz_dev_file_params`, so no diagnostic call ran.
+
+The local file predates the mention. Its Windows `user.library-file-id` stream matches the original Space item in C and differs from the duplicate used in H. The local `user.library-file-version` stream reads `0`. Library search confirmed the original name and size but returned no version to compare. The local file matched the 1,326-byte sample by SHA-256. The repository sample had identical bytes and neither Library stream.
+
+This establishes a usable local reference for this Space selection. It does not establish how Desktop matched the file, whether it fetched bytes again or whether the update changed this behavior. A direct Space link still opened the native preview in C. For a control, select the same original item via `@` in a fresh Work chat with no pre-existing copy in its workspace. Record the initial reference before attempting retrieval.
 
 ## Next checks
 
@@ -180,7 +184,8 @@ To isolate selection, send the original item from the Space picker in a separate
 - [x] Request a preview of an explicitly selected Space attachment in a fresh chat. Local copy creation failed without a reported cause.
 - [x] Compare default Codex permissions with Work. Record DNS, connector visibility and binary transfer availability separately.
 - [x] Repeat B, C and D after the Desktop update. Only D opened MDZ Viewer.
-- [ ] Check how the updated client delivers the original Space item when selected on its own.
+- [x] Verify the Space mention in the original workspace. The supplied path carried the original item's Library ID.
+- [ ] Repeat the same Space mention in a fresh workspace without a local copy.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
