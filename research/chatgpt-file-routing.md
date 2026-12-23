@@ -124,11 +124,24 @@ The Windows shell in the investigation chat reported `CODEX_SANDBOX_NETWORK_DISA
 - [Windows sandbox permissions](https://learn.chatgpt.com/docs/windows/windows-sandbox) apply to the local command and its children. Where the Codex permission picker is available, prefer one-time approval for the transfer or a [named workspace profile](https://learn.chatgpt.com/docs/permissions) with network access. Browser permissions and app approvals are separate.
 - [Local managed policy](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security#local-networking-and-private-resources) can restrict command networking. An admin domain rule alone cannot enable networking in an offline sandbox.
 
-### 2026-12-22 · Test I deferred
+### 2026-12-22 · Work permission change deferred
 
 The user found no network override in the Windows Work interface. The investigation session still reports `CODEX_SANDBOX_NETWORK_DISABLED=1`, and its managed approval policy disables requests to run commands outside the sandbox. No supported user override has been established for this session. The cloud control and Codex profiles above apply in other contexts and should not be prerequisites for using MDZ Viewer.
 
-Treat restricted shell networking as the baseline. Keep the local preview path independent of network access. Revisit I only if a supported host transfer supplies a workspace copy or a test environment permits retrieval. Verify the exact source item, digest and viewer breadcrumb before marking Space preview as working.
+Treat restricted shell networking as the baseline. Keep the local preview path independent of network access. Verify the exact source item, digest and viewer breadcrumb before marking Space preview as working.
+
+## 2026-12-22 · I — Codex with default permissions
+
+The user supplied the complete response from a separate Codex chat. These observations apply to that session.
+
+| Check | Reported result |
+| --- | --- |
+| DNS for `chatgpt.com` | Failed in the sandbox and resolved after escalation. HTTPS access to the archive host was untested. |
+| Space connector | Available, with zero visible Spaces and Pages. The Page reference reader excludes arbitrary archives. |
+| Library access | No direct retrieval tool was available and the in-app browser was signed out. |
+| Viewer | Production `mdz_open` was discoverable. No archive was downloaded and no rendering test ran. |
+
+Work could identify the item in G. Codex could resolve a hostname after escalation in I. Neither demonstrated an authorized transfer of the requested bytes into the Windows workspace. Broader network permissions alone cannot supply the missing Library tool. Revisit remote preview when a supported file transfer is available.
 
 ## Next checks
 
@@ -137,6 +150,7 @@ Treat restricted shell networking as the baseline. Keep the local preview path i
 - [x] Compare the direct upload with the Library mention. Both surfaced Library references.
 - [x] Request the Space sample by name in a fresh chat. Discovery succeeded, retrieval remained blocked.
 - [x] Request a preview of an explicitly selected Space attachment in a fresh chat. Local copy creation failed without a reported cause.
+- [x] Compare default Codex permissions with Work. Record DNS, connector visibility and binary transfer availability separately.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
