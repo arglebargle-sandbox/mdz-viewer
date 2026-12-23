@@ -32,14 +32,35 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ## 0.5.0 — ChatGPT integration
 
+### Open archives from chat
+
+Start with one-click preview in the Desktop side panel, without manual downloads or extraction. Record test results in `research/chatgpt-file-routing.md` in the source repository.
+
+**Locally generated archives**
+
+- [x] Compare two links to the same generated `.mdz` on Windows. The absolute Windows path opened MDZ Viewer 0.4.1. The `sandbox:` link opened Desktop's built-in archive preview.
+- [ ] Bundle a skill that verifies the archive exists on the current machine and returns a direct Markdown link using its absolute Windows path. Never invent a local path for a remote file.
+- [ ] Test the installed skill in a fresh Desktop chat. Generate an archive, click the returned link, and confirm the viewer opens that file. Include a path with spaces.
+
+**Cloud-generated archives and ChatGPT Library**
+
+- [x] Test a Library link. Desktop showed “Preview not available”.
+- [x] Add a development-only `openai/fileParams` diagnostic and test it with simulated inputs. It reads no archive bytes.
+- [ ] Click a genuinely cloud-generated `.mdz` link and record which preview opens.
+- [ ] Attach a Library sample in Desktop and verify that ChatGPT can discover `mdz_dev_file_params` and pass it real file metadata.
+- [ ] Check whether the viewer can use `selectFiles` and `getFileDownloadUrl` to open a user-selected Library archive.
+- [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
+
+### Work with the open archive
+
+Before adding conversation actions, verify how Desktop connects the active panel, the MCP server, and the conversation. Keep local copy commands independent of that integration.
+
 - [ ] Copy selected text as Markdown, preserving formatting.
 - [ ] Copy a whole section, including its heading and subsections.
 - [ ] Ask about a selection with its page name and enclosing heading.
 - [ ] Ask about a diagram using the original Mermaid source.
 - [ ] Let ChatGPT retrieve a requested page or section from the open archive.
 - [ ] Let ChatGPT navigate the panel to a requested page, heading, or diagram.
-
-Before adding conversation actions, verify how Desktop connects the active panel, the MCP server, and the conversation. Keep local copy commands independent of that integration.
 
 ## 0.6.0 — Archive inspection and portability
 

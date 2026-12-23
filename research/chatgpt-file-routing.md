@@ -51,7 +51,7 @@ The development build `0.5.0-alpha.1` adds [a separate MCP tool](../dev/file-par
 - [ ] Follow the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a non-sensitive Library attachment. Record tool discovery and receipt of host-supplied metadata separately.
 - [ ] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags. Function availability alone cannot establish that selection or retrieval works.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
-- [ ] Evaluate a bundled skill that emits direct links for verified local Windows paths. Preserve offline operation of the production viewer.
+- [ ] Test the [local link skill planned for 0.5.0](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a local path with spaces and verify that the breadcrumb identifies the generated archive.
 
 ## Updating this record
 
