@@ -12,7 +12,7 @@ export function packageFiles(target) {
   if(dev) paths.push('mdz-viewer-dev.js.map');
   else paths.push('ROADMAP.md');
   const files=Object.fromEntries(paths.map(path=>[path,readFileSync(join(root,path))]));
-  for(const base of ['Inside-MDZ','routing-test']) files[base+extension]=fixture(base+'.mdz');
+  for(const base of ['Inside-MDZ','Orbit-Notes','routing-test']) files[base+extension]=fixture(base+'.mdz');
   if(!dev) {
     for(const path of paths.filter(path=>path.startsWith(folder+'/') && !path.endsWith('.txt')))
       verifyRelease(files[path].toString('utf8'),[]);

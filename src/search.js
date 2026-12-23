@@ -1,15 +1,4 @@
-import {renderMdzipMarkdown} from '@mdzip/renderer';
-
-export function parsePage(text) {
-  const template=document.createElement('template');
-  template.innerHTML=renderMdzipMarkdown(text,{sanitize:true});
-  const body=template.content;
-  for(const el of body.querySelectorAll('source,video,audio,object,embed,form,iframe,meta,link,base,style,script,button,select,textarea')) el.remove();
-  for(const el of body.querySelectorAll('[srcset],[background],[poster]')) {
-    for(const attr of ['srcset','background','poster']) el.removeAttribute(attr);
-  }
-  return body;
-}
+import {parsePage} from './markdown.js';
 
 // Use the same block boundaries before attaching images or diagram controls.
 // A phrase may cross inline emphasis, links or syntax highlighting spans.

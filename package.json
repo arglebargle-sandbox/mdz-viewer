@@ -6,15 +6,16 @@
     "@mdzip/core-js": "2.3.0",
     "@mdzip/renderer": "0.2.0",
     "dompurify": "3.5.2",
+    "katex": "0.19.1",
     "mermaid": "13.0.0",
     "pele": "1.13.0"
   },
   "devDependencies": {
-    "fflate": "0.8.4",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "playwright-core": "1.66.1"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scripts": {
     "build": "node build.mjs",
     "build:dev": "node build.mjs --dev",
@@ -22,6 +23,6 @@
     "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node test.mjs && node dev/webmcp/test.mjs",
     "package": "node build.mjs && node package.mjs",
     "package:dev": "node build.mjs --dev && node package.mjs --dev",
-    "sample": "node sample.mjs"
+    "sample": "node sample.mjs && node scripts/orbit-sample.mjs"
   }
 }

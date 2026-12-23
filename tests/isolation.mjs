@@ -15,8 +15,11 @@ for(const target of [release,dev]) {
   const files=packageFiles(target);
   const sample='Inside-MDZ'+target.extension;
   const link=execFileSync(process.execPath,['check.mjs','--link'],{cwd:target.root,encoding:'utf8'}).trim();
-  const path=resolve(target.root,sample).replaceAll('\\','/');
-  assert.equal(link,'['+sample+']('+(/[\s()]/.test(path)?'<'+path+'>':path)+')');
+  assert.equal(link,['Orbit-Notes'+target.extension,sample].map(file=>{
+    const path=resolve(target.root,file).replaceAll('\\','/');
+    return '['+file+']('+(/[\s()]/.test(path)?'<'+path+'>':path)+')';
+  }).join('\n'));
+  assert.deepEqual(files['Orbit-Notes'+target.extension],readFileSync('Orbit-Notes.mdz'));
   assert.deepEqual(files[sample],readFileSync('Inside-MDZ.mdz'));
   assert.deepEqual(files['routing-test'+target.extension],readFileSync('routing-test.mdz'));
   const json=key=>JSON.parse(files[key]);
@@ -33,6 +36,8 @@ for(const target of [release,dev]) {
   assert.equal(json(dir+'target.json').extension,target.extension);
   assert.deepEqual(files[dir+'server.mjs'],readFileSync('plugin/server.mjs'));
   const html=files[dir+'viewer.html'].toString();
+  assert.equal((html.match(/src:url\(data:font\/woff2;base64,/g)||[]).length,20);
+  assert.match(files[dir+'THIRD_PARTY_NOTICES.txt'].toString(),/katex 0\.19\.1 \(MIT\)/);
   assert.equal(html.includes('mdz_dev_search'),target.dev);
   assert.equal(html.includes('mdz-diagnostics'),target.dev);
   assert.equal(html.includes('sourceURL=mdz-viewer-dev.js'),target.dev);
@@ -44,7 +49,7 @@ for(const target of [release,dev]) {
     }
   } else {
     assert.deepEqual(Object.keys(files).sort(),[
-      '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','Inside-MDZ.mdz','routing-test.mdz',
+      '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
       'plugin/.codex-plugin/plugin.json','plugin/.mcp.json','plugin/target.json',
       'plugin/server.mjs','plugin/viewer.html','plugin/THIRD_PARTY_NOTICES.txt'
     ].sort());

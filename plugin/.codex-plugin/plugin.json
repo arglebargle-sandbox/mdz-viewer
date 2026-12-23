@@ -1,6 +1,6 @@
 {
   "name": "mdz-viewer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Read packaged Markdown with embedded images and Mermaid diagrams.",
   "mcpServers": "./.mcp.json",
   "interface": {

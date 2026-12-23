@@ -1,14 +1,16 @@
 import {MdzArchiveCore} from '@mdzip/core-js';
 import {diagram} from './diagrams.js';
 import {enhance,dismiss} from './inspect.js';
-import {parsePage,highlight,showSearch,closeSearch} from './search.js';
+import {showSearch,closeSearch} from './search.js';
+import {findAnchor,pageIndex,preparePage} from './pages.js';
+import {hideFootnote} from './footnotes.js';
 import {closeMenu,clearMenu,makeMenu,toggleMenu} from './outline.js';
 
 const $ = selector=>document.querySelector(selector);
 const article=$('article'), nav=$('nav'), label=$('#name'), contents=$('#contents');
 const back=$('#back'), forward=$('#forward'), find=$('#find');
 const MiB=1048576;
-let archive, entries, docs, page, diagrams=[], generation=0;
+let archive, entries, docs, lookup, page, diagrams=[], generation=0;
 let previous=[], next=[], resume, currentHit, stopRestore=()=>{};
 const getDark=()=>document.documentElement.style.colorScheme==='dark' ||
   (!document.documentElement.style.colorScheme && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -23,6 +25,7 @@ export function theme(context) {
 function resetPage() {
   stopRestore();
   dismiss();
+  hideFootnote();
   clearMenu();
   for(const item of diagrams) item.dispose();
   diagrams=[];
@@ -32,7 +35,7 @@ export function clear() {
   ++generation;
   resetPage();
   closeSearch(true);
-  archive=entries=docs=page=currentHit=null;
+  archive=entries=docs=lookup=page=currentHit=null;
   find.disabled=back.disabled=forward.disabled=true;
   previous=[];
   next=[];
@@ -58,6 +61,7 @@ function snapshot() {
   const blocks=[...article.children];
   const index=blocks.findIndex(el=>el.getBoundingClientRect().bottom>55);
   return {path:page,y:scrollY,index,offset:blocks[index]?.getBoundingClientRect().top,hit:currentHit,
+    folds:[...article.querySelectorAll('details')].map(el=>el.open),
     diagrams:diagrams.map(item=>item.state()),
     code:[...article.querySelectorAll('.codebox pre')].map(el=>[el.hidden,el.classList.contains('wrap')])};
 }
@@ -68,14 +72,13 @@ function position(dest) {
     target=article.children[dest.index];
   } else if(dest.hit) {
     target=article.querySelector('mark.match');
-    for(let el=target?.parentElement;el;el=el.parentElement) if(el.matches('details')) el.open=true;
   } else if(dest.heading!==undefined) {
     target=article.querySelectorAll('h1,h2,h3,h4,h5,h6')[dest.heading];
   } else if(dest.fragment) {
-    let anchor=dest.fragment;
-    try { anchor=decodeURIComponent(anchor); } catch {}
-    target=[...article.querySelectorAll('[id]')].find(x=>x.id===anchor);
+    target=findAnchor(article,dest.fragment);
   }
+  if(dest.y===undefined)
+    for(let el=target?.parentElement;el;el=el.parentElement) if(el.matches('details')) el.open=true;
   function align() {
     if(dest.y!==undefined) {
       if(target && dest.y>0) window.scrollBy(0,target.getBoundingClientRect().top-dest.offset);
@@ -112,6 +115,7 @@ export async function read(bytes) {
   entries=list;
 
   docs=list.filter(e=>e.isMarkdown && !/^(AGENTS|CLAUDE)\.md$/i.test(e.path));
+  lookup=pageIndex(docs);
   find.disabled=false;
   const saved=resume;
   resume=null;
@@ -140,6 +144,7 @@ async function visit(path,dest={},direction) {
   const from=page?snapshot():null;
   closeMenu();
   closeSearch();
+  hideFootnote();
   stopRestore();
   try {
     const doc=entries.find(e=>e.path===path);
@@ -153,54 +158,16 @@ async function visit(path,dest={},direction) {
     if(!page) status('Loading document.');
     const text=await a.readText(path);
     if(ticket!==generation) return;
-    const body=parsePage(text);
-    highlight(body,dest.hit);
-    // Resolve assets while the fragment is inert. The panel never requests remote images.
-    const cache=new Map();
-    let total=0;
-    for(const img of body.querySelectorAll('img')) {
-      try {
-        const t=a.resolveLink(path,img.getAttribute('src')||'',undefined,{use:'embed'});
-        if(t.kind!=='internal'||!(/\.(png|gif|jpe?g|webp|svg|avif|bmp)$/i.test(t.entry))) throw Error();
-        if(!cache.has(t.entry)) cache.set(t.entry,await a.readDataUri(t.entry));
-        if(ticket!==generation) return;
-        const uri=cache.get(t.entry);
-        total+=uri.length;
-        if(total>64*MiB || !uri.startsWith('data:image/')) throw Error();
-        img.src=uri;
-        img.loading='lazy';
-      } catch {
-        const missing=document.createElement('span');
-        missing.className='missing';
-        missing.textContent='Image unavailable'+(img.alt?' · '+img.alt:'');
-        img.replaceWith(missing);
-      }
-    }
-    for(const link of body.querySelectorAll('a[href]')) {
-      const href=link.getAttribute('href');
-      link.removeAttribute('href');
-      if(/^https?:\/\//i.test(href)) {
-        link.href=href; link.target='_blank'; link.rel='noopener noreferrer';
-        continue;
-      }
-      try {
-        const t=a.resolveLink(path,href);
-        if(t.kind==='internal' && entries.some(e=>e.isMarkdown && e.path===t.entry)) {
-          link.href='#';
-          link.onclick=e=>{
-            e.preventDefault();
-            visit(t.entry,{fragment:t.fragment});
-          };
-        }
-      } catch {}
-    }
-    if(ticket!==generation) return;
-
+    const body=await preparePage({archive:a,entries,lookup,visit,path,text,hit:dest.hit,active:()=>ticket===generation});
+    if(ticket!==generation || !body) return;
     resetPage();
     page=path;
     currentHit=dest.hit;
     label.textContent=path;
     label.title=path;
+    if(dest.folds) body.querySelectorAll('details').forEach((el,i)=>{
+      if(i<dest.folds.length) el.open=dest.folds[i];
+    });
     article.replaceChildren(body);
     status('');
     const blocks=article.querySelectorAll('pre > code.language-mermaid');

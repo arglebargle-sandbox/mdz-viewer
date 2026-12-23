@@ -101,3 +101,28 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 #results .more{text-align:center;color:var(--accent);font-weight:600;background:var(--wash)}
+
+article .metadata,article .embed,article .callout{margin:1.1em 0;padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:var(--soft);min-width:0}
+article .metadata{color:var(--muted);font-size:.9em}
+article>.metadata:first-child{margin-top:0}
+article>.metadata+h1{margin-top:1em}
+article .metadata>div{white-space:pre-wrap;font:.95em/1.65 "Cascadia Code",Consolas,monospace;padding-top:8px;color:var(--fg)}
+article summary{cursor:pointer;font-weight:600}
+article .callout{--ink:var(--accent);background:color-mix(in srgb,var(--ink) 8%,var(--bg));border-color:color-mix(in srgb,var(--ink) 27%,var(--bg));border-left:3px solid var(--ink)}
+article .callout:is([data-kind=note],[data-kind=info],[data-kind=abstract]){--ink:light-dark(#285aab,#9bc3ff)}
+article .callout:is([data-kind=warning],[data-kind=caution],[data-kind=attention]){--ink:light-dark(#915510,#ffc278)}
+article .callout:is([data-kind=danger],[data-kind=error],[data-kind=failure],[data-kind=bug]){--ink:var(--err)}
+article .callout-title{color:var(--ink);font-weight:650}
+article .callout>:last-child,article .embed>:last-child{margin-bottom:0}
+article .embed{background:transparent;border-left:3px solid var(--line)}
+article .embed-title{display:block;font-size:.82em;font-weight:600;overflow-wrap:anywhere}
+article .embed :is(h1,h2,h3,h4,h5,h6){font-size:1.12em;margin-top:.65em}
+article .footnotes{font-size:.9em;border-top:1px solid var(--line);margin-top:2em;color:var(--muted)}
+article sup a[data-preview]{text-decoration:none;font-weight:650;padding:2px}
+.footnote-card{position:fixed;z-index:10;width:min(350px,calc(100vw - 24px));max-height:35vh;overflow:auto;overflow-wrap:anywhere;padding:12px 15px;line-height:1.55;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 22px #0003}
+article .formula.display{display:block;overflow-x:auto;overflow-y:hidden;margin:.8em 0;padding:4px 0}
+article .formula .katex-display{margin:.35em 0}
+article .formula .katex{font-size:1.1em;overflow-wrap:normal;white-space:nowrap}
+article .formula.invalid{color:var(--err);font-family:monospace}
+article .formula .katex-display>.katex{width:max-content;min-width:100%}
+article mark.match{outline:2px solid var(--accent);outline-offset:1px}

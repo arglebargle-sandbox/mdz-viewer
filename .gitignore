@@ -2,6 +2,7 @@ node_modules/
 test-results/
 *.mdz
 !/Inside-MDZ.mdz
+!/Orbit-Notes.mdz
 !/routing-test.mdz
 *.log
 .env

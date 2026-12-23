@@ -19,7 +19,7 @@ bun .\check.mjs --install
 
 ## Open a local archive
 
-The installer prints a Markdown link for the bundled sample. To print it again, run `bun .\check.mjs --link`. Ask ChatGPT in a local Windows chat to return that link unchanged as a clickable link. Click it and choose **MDZ Viewer** if prompted.
+The installer prints two sample links. To print them again, run `bun .\check.mjs --link`. Ask ChatGPT in a local Windows chat to return either link unchanged as a clickable link. Click it and choose **MDZ Viewer** if prompted.
 
 For another archive, substitute its absolute Windows path with forward slashes. For example, ask ChatGPT to return this Markdown as a link.
 
@@ -29,11 +29,31 @@ For another archive, substitute its absolute Windows path with forward slashes. 
 
 If Desktop shows **Couldn't load this file** before the viewer toolbar appears, check the link. A `sandbox:/C:/...` link can send the path to a remote download service and fail with HTTP 404. Use the direct drive path above. Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
 
-## Try the sample
+## Try the samples
+
+Open **Orbit-Notes.mdz** for a three-page notebook. Expand **Properties** to see the original YAML, hover over the footnote, then search for `centripetal`. Selecting the result opens **Show the derivation**. Follow **glossary** inside the embedded section and use **Back** to return.
+
+Open **Inside-MDZ.mdz** to test diagrams and navigation.
 
 - On the first page, **Auto** uses [Pele](https://pele.run/) for the flowchart and falls back to [Mermaid.js](https://mermaid.js.org/) for ZenUML. Use the menu above either diagram to change engines or **Source** to inspect the code.
 - Open **Contents** and select `notes/contents.md` to see the embedded SVG. Follow the return link to jump back to the flowchart.
 - Search for `illustration`, open the second result, then use **Back** to return to your previous position.
+
+## Markdown and Obsidian notes
+
+| In the archive | In the viewer |
+| --- | --- |
+| `$x^2$` or `$$x^2$$` | Inline or display math using bundled [KaTeX](https://katex.org/) and offline fonts. Unsupported expressions stay readable as source. |
+| `> [!tip] Title` | Callout. Use `[!tip]-` to start folded or `[!tip]+` to start open. |
+| `[[Page]]` or `[[Page#Heading\|label]]` | Jump to a page or heading. Use `[[#Heading]]` within a page. |
+| `![[Page]]` or `![[Page#Section]]` | Read another page or section in place. Its links and images resolve from the original page. |
+| `[^note]` and a matching `[^note]: …` | Hover or focus for a text preview. Click to pin it and press Esc to dismiss. |
+| YAML between opening and closing `---` lines | Expand **Properties** to read the original text. The viewer does not interpret YAML settings. |
+| `==important==` | Highlight text, including formatted spans. |
+
+Wiki links try the current folder, then the archive root, then a unique filename. Use a path when names collide. Search indexes each source page once. A match inside math shows the TeX source so the match stays visible.
+
+Each view allows three levels of embeds, 24 embedded pages and 4 MiB of additional Markdown. A circular reference or missing section shows a message in place. The viewer typesets up to 256 expressions per view.
 
 ## Reading controls
 

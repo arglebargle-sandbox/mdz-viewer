@@ -3,5 +3,5 @@
   "title": "MDZ Viewer",
   "tool": "mdz_open",
   "extension": ".mdz",
-  "uri": "ui://mdz-viewer/viewer-v3"
+  "uri": "ui://mdz-viewer/viewer-v4"
 }

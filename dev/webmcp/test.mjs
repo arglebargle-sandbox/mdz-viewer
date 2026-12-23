@@ -118,6 +118,14 @@ try {
   await page.evaluate(blob=>openArchive(blob,'Release.mdz'),other);
   await frame.locator('#status.error').waitFor();
   assert.equal(await page.evaluate(()=>window.reads),3);
+  const orbit=readFileSync('dist/dev/Orbit-Notes.mdzdev').toString('base64');
+  await page.evaluate(blob=>openArchive(blob,'Orbit-Notes.mdzdev'),orbit);
+  await frame.locator('.formula.display .katex-html').waitFor();
+  assert.equal((await search({query:'centripetal',result:1})).highlighted,true);
+  await frame.locator('details[open] mark.match').waitFor();
+  assert.equal((await action('reload')).page,'index.md');
+  await frame.locator('.embed .katex').waitFor();
+  console.log('PASS math, search inside a collapsed callout and embedded notes after reload');
   await page.evaluate(()=>openArchive(btoa('No ZIP')));
   await frame.locator('#status.error').filter({hasText:'Missing ZIP signature'}).waitFor();
   assert.match(await frame.locator('#status').textContent(),/Missing ZIP signature/);

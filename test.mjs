@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {compatibility} from './tests/compatibility.mjs';
 import {zipSync,strToU8} from 'fflate';
 import {readFileSync, mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -216,6 +217,8 @@ try {
   assert.ok(await at('#search').isHidden());
   assert.equal(await at('#results button').count(),0);
   console.log('PASS  Search pagination, repeated matches and cancellation when switching archives');
+  await page.setViewportSize({width:760,height:920});
+  await compatibility({page,frame,at,open,exists,fixture});
   await open(md('# Safety check\n\n![Hidden](https://example.invalid/test.png)\n\n<script>throw Error("executed")</script>\n\n<img src=x onerror="alert(1)">\n\n[Invalid](javascript:alert(1))\n\n```mermaid\nflowchart LR\nA[\n```\n\nAfter diagram.'));
   await exists('.diagram .error');
   assert.equal(await at('article script, article [onerror],article [href^="javascript"],article img').count(),0);

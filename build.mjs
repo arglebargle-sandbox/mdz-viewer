@@ -28,7 +28,12 @@ if(dev) {
   js+='\n//# sourceURL=mdz-viewer-dev.js\n';
 }
 if(/<\/script/i.test(js)) throw Error('Script end tag in bundle');
-let css=readFileSync('src/viewer.css','utf8');
+// Keep the browser's font requests entirely inside the MCP resource.
+const mathCss=readFileSync('node_modules/katex/dist/katex.min.css','utf8')
+  .replace(/src:url\(fonts\/([\w-]+\.woff2)\)[^}]+/g,(_,font)=>
+    'src:url(data:font/woff2;base64,'+readFileSync('node_modules/katex/dist/fonts/'+font).toString('base64')+') format("woff2")');
+if(/url\((?!data:)/.test(mathCss)) throw Error('External URL in KaTeX stylesheet');
+let css=mathCss+'\n'+readFileSync('src/viewer.css','utf8');
 if(dev) css+='\n'+readFileSync('dev/style.css','utf8');
 const html=readFileSync('src/index.html','utf8').replace('<title>MDZ Viewer</title>','<title>'+target.title+'</title>')
   .replace('/*STYLE*/',()=>css).replace('/*APP*/',()=>js);

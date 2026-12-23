@@ -24,7 +24,9 @@ const rpc = (id,method,params={}) => ({jsonrpc:'2.0',id,method,params});
 const config = readJSON('.mcp.json').mcpServers[name];
 const cmd = process.platform === 'win32' ? 'codex.exe' : 'codex';
 function printLink() {
-  const sampleName='Inside-MDZ'+extension;
+  for(const base of ['Orbit-Notes','Inside-MDZ']) printSample(base+extension);
+}
+function printSample(sampleName) {
   const path=join(root,sampleName).replaceAll('\\','/');
   if(!existsSync(path)) throw Error('Missing '+sampleName+'. Extract the whole package.');
   const destination=/[\s()]/.test(path)?'<'+path+'>':path;
@@ -151,7 +153,7 @@ try {
     console.log('Viewer installed. Checking the Codex app server.');
     await hostCheck();
     if(action==='--replace-probe') removeOldPlugin(probe);
-    console.log('Restart Desktop. Ask ChatGPT to return this local Markdown link and open it in the chat.');
+    console.log('Restart Desktop. Ask ChatGPT to render either sample link and open it in the chat.');
     printLink();
   } else if(action==='--host') await hostCheck();
   else if(action) throw Error('Use --install, --replace-probe, --host or --restore-probe.');

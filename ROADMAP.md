@@ -1,6 +1,6 @@
 # MDZ Viewer roadmap
 
-Version 0.3.0 covers reading long, multi-page archives in a narrow side panel. Later milestones are proposals. The [viewer](README.md) should keep working offline and leave the original archive unchanged. Any action that shares content with ChatGPT should be explicit.
+Version 0.4.0 adds offline math and support for Obsidian notes. Checked items describe implemented work. Later milestones are proposals. The [viewer](README.md) should keep working offline and leave the original archive unchanged. Any action that shares content with ChatGPT should be explicit.
 
 ## 0.3.0 — Reading and navigation
 
@@ -17,14 +17,18 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ## 0.4.0 — Markdown and Obsidian compatibility
 
-- [ ] Render inline and display math with bundled KaTeX and offline fonts.
-- [ ] Support Obsidian callouts, including collapsible notes, warnings, and tips.
-- [ ] Resolve `[[Page]]` and `[[Page#Heading]]` within the archive.
-- [ ] Embed pages and sections with `![[Page#Section]]`. Detect circular references and limit nesting.
-- [ ] Preview footnotes on hover or click without moving the reader away from the text.
-- [ ] Show YAML frontmatter in a collapsible metadata panel.
-- [ ] Render `==highlighted text==`.
-- [ ] Evaluate Graphviz and D2 as optional offline diagram engines.
+- [x] Render inline and display math with bundled KaTeX and offline fonts.
+- [x] Support Obsidian callouts, including collapsible notes, warnings, and tips.
+- [x] Resolve `[[Page]]` and `[[Page#Heading]]` within the archive.
+- [x] Embed pages and sections with `![[Page#Section]]`. Detect circular references and limit nesting.
+- [x] Preview footnotes on hover or click without moving the reader away from the text.
+- [x] Show YAML frontmatter in a collapsible metadata panel.
+- [x] Render `==highlighted text==`.
+- [x] Evaluate Graphviz and D2 as optional offline diagram engines.
+
+**Verification.** Both builds passed the Chrome test host checks. In ChatGPT Desktop on Windows, the development build opened `Orbit-Notes.mdzdev` and registered all three WebMCP tools. Inline and display math, highlights, YAML, click-to-preview footnotes, section embeds, wiki links and table expansion worked. Searching for `centripetal` opened the folded derivation. Reload preserved the match, fold state and scroll position. Footnote hover was tested in Chrome only.
+
+**Diagram evaluation.** [Viz.js](https://viz-js.com/api/) uses Graphviz compiled to WebAssembly. [D2.js](https://d2lang.com/tour/d2js/) uses WebAssembly and a browser worker. In Chrome 159 the release viewer's content security policy blocked both a minimal WebAssembly compilation and a blob worker. We tested those prerequisites only. Both engines are deferred to keep the current policy intact.
 
 ## 0.5.0 — ChatGPT integration
 
