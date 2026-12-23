@@ -120,13 +120,13 @@ Neither G nor H produced a local preview. Only G reported a DNS failure. H used 
 
 The Windows shell in the investigation chat reported `CODEX_SANDBOX_NETWORK_DISABLED=1`. This is consistent with the DNS failure in G, but does not establish the effective policy in either fresh chat. No user or workspace settings were changed.
 
-- [Work code and shell access](https://learn.chatgpt.com/docs/sandboxing#how-permissions-work) has an optional **Settings → Data controls → Work network access → Allow public internet access** switch. The sandbox documentation describes it for cloud execution. Its effect on local Windows commands in Work is unverified.
+- The [sandbox documentation](https://learn.chatgpt.com/docs/sandboxing#how-permissions-work) described an optional **Settings → Data controls → Work network access → Allow public internet access** switch for cloud execution. Its effect on local Windows commands was unverified.
 - [Windows sandbox permissions](https://learn.chatgpt.com/docs/windows/windows-sandbox) apply to the local command and its children. Where the Codex permission picker is available, prefer one-time approval for the transfer or a [named workspace profile](https://learn.chatgpt.com/docs/permissions) with network access. Browser permissions and app approvals are separate.
 - [Local managed policy](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security#local-networking-and-private-resources) can restrict command networking. An admin domain rule alone cannot enable networking in an offline sandbox.
 
-### 2026-12-22 · Work permission change deferred
+### 2026-12-22 · Desktop permission change deferred
 
-The user found no network override in the Windows Work interface. The investigation session still reports `CODEX_SANDBOX_NETWORK_DISABLED=1`, and its managed approval policy disables requests to run commands outside the sandbox. No supported user override has been established for this session. The cloud control and Codex profiles above apply in other contexts and should not be prerequisites for using MDZ Viewer.
+The user found no network override in the Windows Desktop interface. The investigation session still reports `CODEX_SANDBOX_NETWORK_DISABLED=1`, and its managed approval policy disables requests to run commands outside the sandbox. No supported user override has been established for this session. The cloud control and Codex profiles above apply in other contexts and should not be prerequisites for using MDZ Viewer.
 
 Treat restricted shell networking as the baseline. Keep the local preview path independent of network access. Verify the exact source item, digest and viewer breadcrumb before marking Space preview as working.
 
@@ -141,7 +141,7 @@ The user supplied the complete response from a separate Codex chat. These observ
 | Library access | No direct retrieval tool was available and the in-app browser was signed out. |
 | Viewer | Production `mdz_open` was discoverable. No archive was downloaded and no rendering test ran. |
 
-Work could identify the item in G. Codex could resolve a hostname after escalation in I. Neither demonstrated an authorized transfer of the requested bytes into the Windows workspace. Broader network permissions alone cannot supply the missing Library tool. Revisit remote preview when a supported file transfer is available.
+The Desktop chat could identify the item in G. Codex could resolve a hostname after escalation in I. Neither demonstrated an authorized transfer of the requested bytes into the Windows workspace. Broader network permissions alone cannot supply the missing Library tool. Revisit remote preview when a supported file transfer is available.
 
 ## 2026-12-22 — J - Windows Desktop update
 
@@ -151,11 +151,11 @@ The user updated Desktop and opened the local Orbit Notes development sample. Th
 | --- | --- |
 | Live development viewer | The panel showed "A clock in the sky" and the orbital equation. All three WebMCP tools registered. The state tool returned `ready: true` on `index.md`. |
 | Host file APIs | Both `filePicker` and `fileDownloadUrl` remained false in this frame. |
-| Work shell | `CODEX_SANDBOX_NETWORK_DISABLED=1`. Resolving `chatgpt.com` returned "No such host is known." |
+| Desktop chat shell | `CODEX_SANDBOX_NETWORK_DISABLED=1`. Resolving `chatgpt.com` returned "No such host is known." |
 | Original Space item from C | Library prepared a transfer for the 1,326-byte archive. The transfer required a download and failed at DNS resolution. No local file was installed or verified. |
 | Attachment diagnostic | Desktop exposed `mdz_dev_file_params`. The message contained no new attachment. The separate Library transfer cannot establish a native `openai/fileParams` handoff. |
 
-Bun reported "Module not found" for the installed link helper and diagnostic in the Work shell. Six files in the extracted development package matched the installed cache byte for byte, including both scripts. Running that package produced the direct link for D and passed simulated metadata, redaction and rejection checks. Direct execution from the cache remains unresolved.
+Bun reported "Module not found" for the installed link helper and diagnostic in the Desktop chat shell. Six files in the extracted development package matched the installed cache byte for byte, including both scripts. Running that package produced the direct link for D and passed simulated metadata, redaction and rejection checks. Direct execution from the cache remains unresolved.
 
 ### 2026-12-22 - J follow-up - Production link routing
 
@@ -173,7 +173,15 @@ The user confirmed selecting the archive from Space via `@`. The message exposed
 
 The local file predates the mention. Its Windows `user.library-file-id` stream matches the original Space item in C and differs from the duplicate used in H. The local `user.library-file-version` stream reads `0`. Library search confirmed the original name and size but returned no version to compare. The local file matched the 1,326-byte sample by SHA-256. The repository sample had identical bytes and neither Library stream.
 
-This establishes a usable local reference for this Space selection. It does not establish how Desktop matched the file, whether it fetched bytes again or whether the update changed this behavior. A direct Space link still opened the native preview in C. For a control, select the same original item via `@` in a fresh Work chat with no pre-existing copy in its workspace. Record the initial reference before attempting retrieval.
+This establishes a usable local reference for this Space selection. It does not establish how Desktop matched the file, whether it fetched bytes again or whether the update changed this behavior. A direct Space link still opened the native preview in C.
+
+## 2026-12-22 - K - Space mention in a fresh Desktop chat
+
+The user repeated the Space attachment test in a fresh chat. The reply reported a Library reference with no local path. The attachment reader failed to reserve a workspace directory before downloading. No preview link was created. This trial did not reach DNS, archive validation or rendering.
+
+J and K show that a Space mention can arrive in different forms. An existing workspace copy may explain the difference. K did not independently verify the selected item's ID, the workspace contents, the client build or the plugin version. Prefer a verified local reference when supplied. Never assume a file with a matching name is the selected item.
+
+**Control in the original workspace.** PowerShell created a directory, and the installed Python 3.14 interpreter created a temporary subdirectory when invoked by absolute path. Both WindowsApps aliases (`python` and `python3`) failed to start. The test removed both temporary directories. K's reply did not identify its interpreter or underlying error, so the alias failures are only a lead.
 
 ## Next checks
 
@@ -182,10 +190,11 @@ This establishes a usable local reference for this Space selection. It does not 
 - [x] Compare the direct upload with the Library mention. Both surfaced Library references.
 - [x] Request the Space sample by name in a fresh chat. Discovery succeeded, retrieval remained blocked.
 - [x] Request a preview of an explicitly selected Space attachment in a fresh chat. Local copy creation failed without a reported cause.
-- [x] Compare default Codex permissions with Work. Record DNS, connector visibility and binary transfer availability separately.
+- [x] Compare the default Codex session with the Desktop chat. Record DNS, connector visibility and binary transfer availability separately.
 - [x] Repeat B, C and D after the Desktop update. Only D opened MDZ Viewer.
 - [x] Verify the Space mention in the original workspace. The supplied path carried the original item's Library ID.
-- [ ] Repeat the same Space mention in a fresh workspace without a local copy.
+- [x] Repeat the Space mention in a fresh Desktop chat. K received a Library reference without a local path.
+- [ ] In K's workspace, test directory creation independently and capture the first underlying error from the attachment reader if available.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.

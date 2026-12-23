@@ -59,8 +59,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Retest after the Windows Desktop update. Local development preview worked, both viewer file APIs remained unavailable and the original Space transfer still failed at DNS resolution.
 - [x] Repeat the three production link tests after the update. Only the absolute Windows path opened MDZ Viewer.
 - [x] Verify a Space `@` mention in the original chat. The supplied workspace path pointed to a pre-existing file with the original item's Library ID.
-- [ ] Repeat that mention in a fresh Work workspace without the file. Check what Desktop supplies before attempting a transfer.
-- [ ] Verify live retrieval and preview using the same Space item for both selection methods. Lookup by name reported a DNS failure. The explicit attachment failure remains unexplained.
+- [x] Repeat the Space mention in a fresh Desktop chat. The chat received a Library reference and failed to reserve a local directory before downloading.
+- [ ] Isolate the directory reservation failure in the fresh chat, then verify retrieval and preview for the same Space item by name and by mention. Track setup and DNS failures separately.
 - [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
 
 ### Work with the open archive
