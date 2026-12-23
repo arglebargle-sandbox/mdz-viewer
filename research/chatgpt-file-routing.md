@@ -46,6 +46,24 @@ The development build `0.5.0-alpha.1` adds [a separate MCP tool](../dev/file-par
 | Temporary Codex profile | CLI installed and enabled the dev plugin. Cached runtime files matched the package |
 | App-server discovery in that profile | Both MCP servers reported Windows error 5, “Access is denied”. Live Desktop delivery remains unverified |
 
+## 2026-12-22 · E — Spaces in Windows paths
+
+**Passed in Desktop with MDZ Viewer 0.4.1.** A byte-identical copy of the sample opened from a direct Markdown link with the destination in angle brackets. The screenshot showed the breadcrumb ending in `MDZ Link Tests / Orbit Notes.mdz` and the heading “A clock in the sky”.
+
+~~~markdown
+[Orbit Notes.mdz](<C:/example/MDZ Link Tests/Orbit Notes.mdz>)
+~~~
+
+Use literal spaces inside the angle brackets. This test covered a manually composed link in the current chat. A fresh chat using a bundled skill remains a separate check.
+
+## 2026-12-22 · Development upgrade rehearsal
+
+Codex CLI 0.178.0 switched the development marketplace from 0.4.1 to 0.5.0-alpha.1 in an isolated Windows profile using the CLI marketplace commands. Only the new version was listed as installed and enabled. The six checked runtime files matched the extracted package, and the cached tool passed simulated attachment, redaction and rejection tests.
+
+The package's `--link` output round-tripped through a Markdown parser in a directory with spaces and parentheses. Desktop click behavior for parentheses is unverified. The simulated Chrome host passed the WebMCP checks with file helpers absent and with stub helpers present.
+
+The live Desktop profile still had both viewers at 0.4.1 during E. The absence of the alpha attachment tool in that session says nothing about Desktop support for `openai/fileParams`. Cloud environment discovery failed, so no cloud-generated link was tested.
+
 ## Next checks
 
 - [ ] Follow the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a non-sensitive Library attachment. Record tool discovery and receipt of host-supplied metadata separately.

@@ -39,6 +39,7 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 **Locally generated archives**
 
 - [x] Compare two links to the same generated `.mdz` on Windows. The absolute Windows path opened MDZ Viewer 0.4.1. The `sandbox:` link opened Desktop's built-in archive preview.
+- [x] Verify a direct link with spaces in both the folder and filename. Desktop opened the correct archive when the Markdown destination was wrapped in angle brackets.
 - [ ] Bundle a skill that verifies the archive exists on the current machine and returns a direct Markdown link using its absolute Windows path. Never invent a local path for a remote file.
 - [ ] Test the installed skill in a fresh Desktop chat. Generate an archive, click the returned link, and confirm the viewer opens that file. Include a path with spaces.
 
