@@ -1,12 +1,39 @@
 import {build} from 'esbuild';
-import {readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
-const result=await build({entryPoints:['src/app.js'],bundle:true,platform:'browser',format:'iife',
-  minify:true,charset:'utf8',metafile:true,write:false,target:'chrome125',legalComments:'inline'});
-const js=result.outputFiles[0].text;
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {targetFor,verifyRelease,json} from './scripts/targets.mjs';
+
+const args=process.argv.slice(2);
+if(args.some(arg=>!['--dev','--minify'].includes(arg))) throw Error('Use --dev and optionally --minify');
+const dev=args.includes('--dev');
+const target=targetFor(dev);
+const {dir,name,version,extension}=target;
+if(dev) {
+  const {prepareDevelopment}=await import('./scripts/development.mjs');
+  prepareDevelopment(target);
+}
+const manifest=json(join(dir,'.codex-plugin/plugin.json'));
+if(manifest.name!==name || manifest.version!==version) throw Error('Plugin manifest does not match build target');
+const result=await build({entryPoints:[dev?'dev/entry.js':'src/app.js'],bundle:true,platform:'browser',format:'iife',
+  outfile:name+'.js',
+  define:{__MDZ_TARGET__:JSON.stringify({name,version,extension})},
+  minify:!dev || args.includes('--minify'),charset:'utf8',metafile:true,write:false,target:'chrome125',
+  legalComments:'inline',sourcemap:dev?'external':false});
+let js=result.outputFiles.find(file=>file.path.endsWith('.js')).text;
+if(dev) {
+  // Keep the map beside the sample. Desktop only needs the HTML over MCP.
+  const map=JSON.parse(result.outputFiles.find(file=>file.path.endsWith('.map')).text);
+  map.sourcesContent=map.sourcesContent.map((content,i)=>map.sources[i].startsWith('node_modules/')?null:content);
+  writeFileSync(join(target.root,'mdz-viewer-dev.js.map'),JSON.stringify(map));
+  js+='\n//# sourceURL=mdz-viewer-dev.js\n';
+}
 if(/<\/script/i.test(js)) throw Error('Script end tag in bundle');
-const html=readFileSync('src/index.html','utf8').replace('/*APP*/',()=>js)
-  .replace('/*STYLE*/',()=>readFileSync('src/viewer.css','utf8'));
-writeFileSync('plugin/viewer.html',html);
+let css=readFileSync('src/viewer.css','utf8');
+if(dev) css+='\n'+readFileSync('dev/style.css','utf8');
+const html=readFileSync('src/index.html','utf8').replace('<title>MDZ Viewer</title>','<title>'+target.title+'</title>')
+  .replace('/*STYLE*/',()=>css).replace('/*APP*/',()=>js);
+if(!dev) verifyRelease(html,Object.keys(result.metafile.inputs));
+writeFileSync(join(dir,'viewer.html'),html);
 const packages=new Set(Object.keys(result.metafile.inputs).map(i=>i.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0]).filter(Boolean));
 let notices='';
 for(const dir of [...packages].sort()){
@@ -19,5 +46,5 @@ for(const dir of [...packages].sort()){
     notices+=readFileSync(extra[pkg.name],'utf8')+'\n';
   }
 }
-writeFileSync('plugin/THIRD_PARTY_NOTICES.txt',notices);
-console.log('Panel built',Buffer.byteLength(html),'bytes. Bundled packages:',packages.size);
+writeFileSync(join(target.dir,'THIRD_PARTY_NOTICES.txt'),notices);
+console.log(target.title,'built',Buffer.byteLength(html),'bytes. Bundled packages:',packages.size);

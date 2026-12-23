@@ -1,4 +1,5 @@
 import {read,loading,status,theme,clear} from './reader.js';
+const {name,extension,version}=__MDZ_TARGET__;
 const send = data=>window.parent.postMessage({jsonrpc:'2.0',...data},'*');
 const reload=document.querySelector('#reload');
 let ready=false, current, sequence=1, timer, pending=false;
@@ -7,16 +8,16 @@ function deadline(message) {
   timer=setTimeout(()=>status(message,true),20000);
 }
 function open(file, force=false) {
-  if(!file || typeof file.name!=='string' || !/\.mdz$/i.test(file.name) ||
+  if(!file || typeof file.name!=='string' || !file.name.toLowerCase().endsWith(extension) ||
      typeof file.resourceUri!=='string'||!file.resourceUri.trim()) {
-    status('Desktop did not supply an MDZ file and resource URI.',true);
+    status('Desktop did not supply a '+extension+' file and resource URI.',true);
     return;
   }
   if(!force && file.resourceUri===current?.resourceUri) return;
   current=file;
   pending=true;
   reload.disabled=false;
-  loading(file.name);
+  loading(file.name,force);
   deadline('No binary reply from Desktop. Try Reload archive.');
   send({id:++sequence,method:'resources/read',params:{uri:file.resourceUri,
     _meta:{'openai/resource':{representation:'blob'}}}});
@@ -40,7 +41,7 @@ window.addEventListener('message',e=>{
   const m=e.data;
   if(e.source!==window.parent || m?.jsonrpc!=='2.0') return;
   if(m.method==='ui/resource-teardown') {
-    clearTimeout(timer); clear(); ++sequence; pending=false; send({id:m.id,result:{}}); return;
+    clearTimeout(timer); clear(); ++sequence; ready=pending=false; reload.disabled=true; current=null; send({id:m.id,result:{}}); return;
   }
   if(!m.method && m.id===1 && !ready) {
     clearTimeout(timer);
@@ -48,7 +49,7 @@ window.addEventListener('message',e=>{
     ready=true;
     theme(m.result.hostContext);
     status('Waiting for the selected file…');
-    deadline('Open a local .mdz link in Desktop to start reading.');
+    deadline('Open a local '+extension+' link in Desktop to start reading.');
     send({method:'ui/notifications/initialized',params:{}});
     return;
   }
@@ -59,9 +60,9 @@ window.addEventListener('message',e=>{
     open(m.params.structuredContent.file);
   if(!m.method && pending && m.id===sequence) receive(m);
 });
-if(window.parent===window) status('Open an .mdz file through ChatGPT Desktop.',true);
+if(window.parent===window) status('Open a '+extension+' file through ChatGPT Desktop.',true);
 else {
   deadline('Desktop did not initialize the panel. Try reopening the file.');
   send({id:1,method:'ui/initialize',params:{protocolVersion:'2026-01-26',
-    appInfo:{name:'mdz-viewer',version:'0.2.0'},appCapabilities:{}}});
+    appInfo:{name,version},appCapabilities:{}}});
 }

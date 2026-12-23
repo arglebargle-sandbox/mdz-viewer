@@ -9,45 +9,62 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dir = resolve(process.env.MDZ_TEST_PLUGIN || join(root, 'plugin'));
-const sample = readFileSync(join(root,'routing-test.mdz'));
-const file = {name:'routing-test.mdz', resourceUri:'host-resource://fixture'};
+const marketplace=JSON.parse(readFileSync(join(root,'.agents/plugins/marketplace.json'),'utf8'));
+const source=marketplace.plugins[0];
+const dir=resolve(process.env.MDZ_TEST_PLUGIN || join(root,source.source.path));
+const readJSON=path=>JSON.parse(readFileSync(join(dir,path),'utf8'));
+const {name,tool,extension,uri}=readJSON('target.json');
+const manifest=readJSON('.codex-plugin/plugin.json');
+const development=name==='mdz-viewer-dev';
+assert.equal(source.name,name);
+assert.equal(extension,development?'.mdzdev':'.mdz');
+const sample = readFileSync(join(root,'routing-test'+extension));
+const file = {name:'routing-test'+extension, resourceUri:'host-resource://fixture'};
 const rpc = (id,method,params={}) => ({jsonrpc:'2.0',id,method,params});
-const readJSON = path => JSON.parse(readFileSync(join(dir,path),'utf8'));
-const config = readJSON('.mcp.json').mcpServers['mdz-viewer'];
+const config = readJSON('.mcp.json').mcpServers[name];
 const cmd = process.platform === 'win32' ? 'codex.exe' : 'codex';
+function printLink() {
+  const sampleName='Inside-MDZ'+extension;
+  const path=join(root,sampleName).replaceAll('\\','/');
+  if(!existsSync(path)) throw Error('Missing '+sampleName+'. Extract the whole package.');
+  const destination=/[\s()]/.test(path)?'<'+path+'>':path;
+  console.log('['+sampleName+']('+destination+')');
+}
 
 function checkServer() {
   assert.equal(sample.length,405);
   assert.equal(createHash('sha256').update(sample).digest('hex'),'30013f3e34514a00426715477ca06f03a228300fd16c9b5de41209f7df218c19');
-  assert.equal(readJSON('.codex-plugin/plugin.json').name,'mdz-viewer');
-  const uri = 'ui://mdz-viewer/viewer-v2';
+  assert.equal(manifest.name,name);
   const messages = [
     rpc(1,'initialize',{protocolVersion:'2025-11-25',clientInfo:{name:'smoke-test',version:'1'},capabilities:{}}),
     rpc(undefined,'notifications/initialized'),rpc(2,'tools/list'),rpc(3,'resources/list'),
-    rpc(4,'resources/read',{uri}),rpc(5,'tools/call',{name:'mdz_open',arguments:{file}}),
+    rpc(4,'resources/read',{uri}),rpc(5,'tools/call',{name:tool,arguments:{file}}),
     rpc(6,'resources/read',{uri:file.resourceUri}),
-    rpc(7,'tools/call',{name:'mdz_open',arguments:{file:{...file,name:'ordinary.zip'}}}),rpc(8,'ping')
+    rpc(7,'tools/call',{name:tool,arguments:{file:{...file,name:development?'other.mdz':'other.mdzdev'}}}),
+    rpc(8,'tools/call',{name:tool,arguments:{file:{...file,name:'ordinary.zip'}}}),rpc(9,'ping')
   ];
   const child = spawnSync(config.command,config.args,{
     input:messages.map(m=>JSON.stringify(m)).join('\n')+'\n', cwd:resolve(dir,config.cwd),
-    encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:16*1024*1024
+    encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:32*1024*1024
   });
   if (child.error) throw child.error;
   assert.equal(child.status,0,child.stderr);
   const rows=child.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
-  assert.deepEqual(rows.map(x=>x.id),[1,2,3,4,5,6,7,8]);
+  assert.deepEqual(rows.map(x=>x.id),[1,2,3,4,5,6,7,8,9]);
   assert.ok(rows[0].result.capabilities.resources);
-  const tool=rows[1].result.tools[0];
-  assert.equal(tool._meta.ui.resourceUri,uri);
-  assert.deepEqual(tool._meta['openai/ui'].entrypoints,[{type:'file',extensions:['.mdz']}]);
+  assert.deepEqual(rows[0].result.serverInfo,{name,version:manifest.version});
+  const handler=rows[1].result.tools[0];
+  assert.equal(handler.name,tool);
+  assert.equal(handler._meta.ui.resourceUri,uri);
+  assert.deepEqual(handler._meta['openai/ui'].entrypoints,[{type:'file',extensions:[extension]}]);
   assert.equal(rows[2].result.resources[0].uri,uri);
   const page=rows[3].result.contents[0];
   assert.equal(page.mimeType,'text/html;profile=mcp-app');
   assert.deepEqual(rows[4].result.structuredContent.file,file);
   assert.equal(rows[5].error.code,-32002);
   assert.equal(rows[6].error.code,-32602);
-  console.log('PASS  MCP startup, .mdz registration, UI resource, tool call and rejection checks');
+  assert.equal(rows[7].error.code,-32602);
+  console.log('PASS  MCP startup, '+extension+' registration, UI resource, tool call and rejection checks');
   return page.text;
 }
 
@@ -85,20 +102,23 @@ async function hostCheck() {
   const stop=setTimeout(()=>child.kill(),30000);
   try {
     const lines=createInterface({input:child.stdout});
-    send({id:1,method:'initialize',params:{clientInfo:{name:'mdz_viewer_check',version:'0.2.0'},capabilities:{experimentalApi:true}}});
+    send({id:1,method:'initialize',params:{clientInfo:{name:'mdz_viewer_check',version:manifest.version},capabilities:{experimentalApi:true}}});
     for await (const line of lines) {
       const m=JSON.parse(line);
       if(m.error) throw Error(m.error.message);
       if(m.id===1) {
         send({method:'initialized'});
-        send({id:2,method:'mcpServerStatus/list',params:{serverName:'mdz-viewer'}});
+        send({id:2,method:'mcpServerStatus/list',params:{serverName:name}});
       } else if(m.id===2) {
-        const server=m.result.data.find(s=>s.name==='mdz-viewer');
+        const server=m.result.data.find(s=>s.name===name);
         if(!server) throw Error('Plugin absent from Codex. Check the active profile.');
         if(server.toolsError) throw Error(server.toolsError);
-        const found=Object.values(server.tools).find(t=>t.name==='mdz_open');
-        if(!found) throw Error('Missing mdz_open tool.');
-        console.log('PASS  Codex app-server discovered mdz_open',JSON.stringify(found._meta ?? {}));
+        const found=Object.values(server.tools).find(t=>t.name===tool);
+        if(!found) throw Error('Missing '+tool+' tool.');
+        assert.equal(found._meta?.ui?.resourceUri,uri,'Unexpected viewer resource. Check the installed version.');
+        assert.deepEqual(found._meta?.['openai/ui']?.entrypoints,[{type:'file',extensions:[extension]}],
+          'Unexpected file handler. Check the installed version.');
+        console.log('PASS  Codex app-server discovered '+tool,JSON.stringify(found._meta));
         return;
       }
     }
@@ -114,10 +134,12 @@ async function hostCheck() {
 }
 
 try {
-  assert.match(checkServer(),/MDZ Viewer/);
   const action=process.argv[2];
+  if(action==='--link') { printLink(); process.exit(0); }
+  assert.match(checkServer(),/MDZ Viewer/);
+  if(development && action && !['--install','--host'].includes(action)) throw Error('Use --install or --host.');
   if(action==='--replace-probe'||action==='--restore-probe') checkDesktop();
-  const viewer='mdz-viewer@mdz-viewer-local', probe='mdz-probe@mdz-local';
+  const viewer=name+'@'+marketplace.name, probe='mdz-probe@mdz-local';
   if(action==='--restore-probe'){
     cli(['plugin','add',probe]);
     removeOldPlugin(viewer);
@@ -129,7 +151,8 @@ try {
     console.log('Viewer installed. Checking the Codex app server.');
     await hostCheck();
     if(action==='--replace-probe') removeOldPlugin(probe);
-    console.log('Restart Desktop and open Inside-MDZ.mdz using a local file link.');
+    console.log('Restart Desktop. Ask ChatGPT to return this local Markdown link and open it in the chat.');
+    printLink();
   } else if(action==='--host') await hostCheck();
   else if(action) throw Error('Use --install, --replace-probe, --host or --restore-probe.');
 } catch(e) {

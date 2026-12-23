@@ -1,5 +1,10 @@
 node_modules/
 test-results/
+*.mdz
+!/Inside-MDZ.mdz
+!/routing-test.mdz
 *.log
 .env
 .env.*
+dist/
+*.mdzdev

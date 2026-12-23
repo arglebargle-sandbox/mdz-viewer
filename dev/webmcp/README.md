@@ -1,0 +1,50 @@
+# MDZ Viewer Dev
+
+Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. The dev plugin opens only `.mdzdev` files. The regular viewer keeps handling `.mdz` files.
+
+## Install and try it
+
+1. Extract the entire development ZIP to a folder you can keep. Codex uses that folder as its marketplace. With Bun and the Codex CLI on your PATH, open PowerShell there and run `bun .\check.mjs --install`.
+2. Restart ChatGPT Desktop. Ask ChatGPT to render the Markdown link printed by the installer and click it in the same local chat. Use a direct Windows path such as `[Inside-MDZ.mdzdev](C:/Tools/MDZ-Viewer-Dev/Inside-MDZ.mdzdev)`. A `sandbox:` prefix can route the request to a remote download instead. Run `bun .\check.mjs --link` in the extracted folder to print the link again. Choose **MDZ Viewer Dev** if prompted.
+3. Check the **DEV** row. **WebMCP registered · 3** means the frame registered all three tools. If the host blocks WebMCP or lacks support, expand **DEV** to inspect the viewer manually.
+4. Ask the agent to read the dev state, search for `illustration`, open the second match, inspect the embedded SVG, close it, and go back. Check that the original page and scroll position return. If the regular viewer is installed, open its `Inside-MDZ.mdz` separately to confirm it has no **DEV** row.
+
+For your own test, copy an archive and change only the copy's extension, for example `Copy-Item .\example.mdz .\example.mdzdev`. Keep edited copies outside generated build folders. Use non-sensitive fixtures. An agent can see the page path and infer content from search matches, even though the tools omit document bodies and search snippets.
+
+If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
+
+## WebMCP tools
+
+| Tool | Example input | Result |
+| --- | --- | --- |
+| `mdz_dev_state` | `{}` | Current page, scroll offset, history, search focus, match and graphic counts, inspection state, last shortcut and clipboard policy. |
+| `mdz_dev_search` | `{"query":"illustration","result":2}` | Search all pages and open a match. Omit `result` for counts only. |
+| `mdz_dev_action` | `{"action":"inspect_diagram","index":2}` | Activate a viewer control on the current page. |
+
+Queries accept 1–128 characters. Result and graphic indices start at 1 and stop at 100. A graphic index defaults to 1. Available actions are `back`, `forward`, `reload`, `close_search`, `inspect_image`, `inspect_diagram`, `inspect_table`, `zoom_in`, `zoom_out`, `fit` and `close`. Close the inspection dialog before navigating.
+
+To test native input, focus the viewer and press **/**. Check search focus and the last shortcut in **DEV**. Test **Copy** by pasting into a scratch editor. Clipboard policy alone cannot confirm that copying worked. The tools do not read or write the clipboard, simulate keypresses, or open arbitrary file paths.
+
+## Desktop verification
+
+In the Windows Desktop panel, the 0.3.0 sample registered all three tools. The live test covered both diagram renderers, renderer switching, table expansion, the packaged SVG, zoom, search highlighting, Back, Forward and Reload. Reload retained the reading position and cleared history.
+
+Automated panel clicks opened search without giving the field focus. Test with a physical click and the slash shortcut before diagnosing keyboard routing. The simulated Chrome test checks focus after both a click and a keypress. Clipboard writes still need a manual paste check in Desktop.
+
+## From a source checkout
+
+With Node.js 24, npm, Bun and Chrome installed, run `npm ci` once, then `bun run install:dev` from the repository root instead of installing an extracted ZIP. Keep `dist/dev` in place while installed. Rebuilding updates that folder. Refresh the installed plugin to pick up changes in Desktop.
+
+- `bun run build` rebuilds the production reader in `plugin/`. `bun run package` rebuilds and verifies the release ZIP in `dist/`.
+- `bun run build:dev` creates the unminified viewer. Use `node build.mjs --dev --minify` for a smaller bundle. The external `mdz-viewer-dev.js.map` can be attached manually to `mdz-viewer-dev.js` in a debugger.
+- `bun run test` checks both builds in a simulated host. It verifies both handlers, the release file list, source maps and exclusion of development tools. It does not install plugins.
+- `bun run package:dev` produces a standalone development ZIP with the samples and source map.
+
+## Remove or move the development installation
+
+Fully quit ChatGPT Desktop, including the tray app, to release the plugin cache. Run these commands in a separate PowerShell window before installing from a different folder.
+
+```powershell
+codex plugin remove mdz-viewer-dev@mdz-viewer-dev-local
+codex plugin marketplace remove mdz-viewer-dev-local
+```

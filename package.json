@@ -14,10 +14,14 @@
     "esbuild": "0.28.2",
     "playwright-core": "1.66.1"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check.mjs && node test.mjs",
+    "build:dev": "node build.mjs --dev",
+    "install:dev": "node build.mjs --dev && bun dist/dev/check.mjs --install",
+    "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node test.mjs && node dev/webmcp/test.mjs",
+    "package": "node build.mjs && node package.mjs",
+    "package:dev": "node build.mjs --dev && node package.mjs --dev",
     "sample": "node sample.mjs"
   }
 }

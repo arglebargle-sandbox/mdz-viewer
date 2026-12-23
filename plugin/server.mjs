@@ -2,18 +2,21 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const html = readFileSync(new URL('./viewer.html', import.meta.url), 'utf8');
-const info = {name:'mdz-viewer', version:'0.2.0'};
-const resource = {uri:'ui://mdz-viewer/viewer-v2', name:'MDZ Viewer', mimeType:'text/html;profile=mcp-app'};
+const target=JSON.parse(readFileSync(new URL('./target.json',import.meta.url),'utf8'));
+const {name,version}=JSON.parse(readFileSync(new URL('./.codex-plugin/plugin.json',import.meta.url),'utf8'));
+if(name!==target.name) throw Error('Incorrect viewer target');
+const info = {name, version};
+const resource = {uri:target.uri, name:target.title, mimeType:'text/html;profile=mcp-app'};
 const tool = {
-  name: 'mdz_open', title: 'MDZ Viewer',
-  description: 'Preview the .mdz document selected in Desktop.',
+  name:target.tool, title:target.title,
+  description:'Preview the '+target.extension+' document selected in Desktop.',
   inputSchema: {
     type: 'object', required: ['file'],
     properties: {file: {type:'object', required:['name','resourceUri'],
       properties: {name:{type:'string', minLength:1}, resourceUri:{type:'string', minLength:1}}}}
   },
   annotations: {readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false},
-  _meta: {ui:{resourceUri:resource.uri}, 'openai/ui':{entrypoints:[{type:'file',extensions:['.mdz']}]}}
+  _meta: {ui:{resourceUri:resource.uri}, 'openai/ui':{entrypoints:[{type:'file',extensions:[target.extension]}]}}
 };
 const capabilities = {tools:{}, resources:{}};
 const versions = ['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
@@ -36,8 +39,8 @@ function dispatch(method, p) {
     case 'tools/call': {
       if (p.name !== tool.name) fail(-32602,'Unknown tool');
       const f = p.arguments?.file;
-      if (typeof f?.name !== 'string' || !/\.mdz$/i.test(f.name) ||
-          typeof f.resourceUri !== 'string' || !f.resourceUri.trim()) fail(-32602,'Expected an .mdz file and a host URI');
+      if (typeof f?.name !== 'string' || !f.name.toLowerCase().endsWith(target.extension) ||
+          typeof f.resourceUri !== 'string' || !f.resourceUri.trim()) fail(-32602,'Expected a '+target.extension+' file and a host URI');
       // Only Desktop can resolve the opaque URI. No path from the caller is opened here.
       return {content:[], structuredContent:{file:{name:f.name, resourceUri:f.resourceUri}}};
     }

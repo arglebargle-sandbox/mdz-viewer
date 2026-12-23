@@ -8,11 +8,25 @@
 <body>
 <header>
 <button id="contents" title="Contents" aria-label="Contents" aria-expanded="false" disabled><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h10M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg></button>
+<button id="back" title="Back (Alt+Left)" aria-label="Back (Alt+Left)" disabled><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+<button id="forward" title="Forward (Alt+Right)" aria-label="Forward (Alt+Right)" disabled><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <span id="name" dir="auto">MDZ Viewer</span>
+<button id="find" title="Search archive (/)" aria-label="Search archive (/)" disabled><svg viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5"/></svg></button>
 <button id="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
 <button id="bigger" title="Larger text" aria-label="Larger text">A+</button>
 <button id="reload" title="Reload archive" aria-label="Reload archive" disabled><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button>
 </header>
 <nav hidden aria-label="Document contents"></nav>
+<section id="search" hidden aria-label="Search archive">
+<div class="query"><input type="search" id="query" maxlength="256" autocomplete="off" placeholder="Search all pages" aria-label="Search all pages"><button id="dismiss" aria-label="Close search">Close</button></div>
+<div id="summary" role="status"></div>
+<div id="results"></div>
+</section>
+<dialog id="inspect" aria-labelledby="caption">
+<div class="tools"><strong id="caption" dir="auto"></strong>
+<button id="out" aria-label="Zoom out">−</button><button id="reset" title="Reset view (0)">Fit</button><button id="in" aria-label="Zoom in">+</button>
+<button id="done" title="Close (Esc)">Close</button></div>
+<div id="stage" tabindex="0"></div>
+</dialog>
 <main><p role="status" id="status">Connecting to Desktop…</p><article></article></main>
 <script>/*APP*/</script></body></html>

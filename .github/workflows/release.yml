@@ -1,0 +1,45 @@
+name: Publish MDZ Viewer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/releases/*.md']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: startsWith(github.event.head_commit.message, 'Release MDZ Viewer ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify release inputs
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git log -1 --format=%s)" = "Release MDZ Viewer $version"
+          test -f ".github/releases/v$version.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Package the tested production bundle and compare its checksum
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          node package.mjs
+          cd dist
+          sha256sum --check "../.github/releases/v$VERSION.sha256"
+      - name: Publish the verified archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" "dist/MDZ-Viewer-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "MDZ Viewer $VERSION" \
+            --notes-file ".github/releases/v$VERSION.md"

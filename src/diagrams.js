@@ -1,3 +1,4 @@
+import {inspect} from './inspect.js';
 import {mount} from 'pele';
 import DOMPurify from 'dompurify';
 
@@ -25,13 +26,27 @@ async function official() {
   return mermaid;
 }
 
-export function diagram(code, getDark) {
+export function diagram(code, getDark, saved) {
   const source = code.textContent.trim();
   const frame = document.createElement('figure');
   frame.className = 'diagram';
   frame.innerHTML = '<div class="bar"><span></span><select aria-label="Diagram renderer"><option value="auto">Auto</option><option value="pele">Pele</option><option value="mermaid">Mermaid.js</option></select><button aria-pressed="false">Source</button></div><div class="canvas"></div><div class="error" hidden></div><pre hidden></pre>';
   const [label, select, button, canvas, error, pre] = ['span','select','button','.canvas','.error','pre'].map(s=>frame.querySelector(s));
-  pre.textContent = source;
+  const expand=document.createElement('button');
+  expand.textContent='Expand';
+  expand.setAttribute('aria-label','Expand diagram');
+  expand.onclick=()=>inspect(canvas.querySelector('svg.pele,svg[class*="pele-"],svg[class*="mermaid-"]') ||
+    canvas.querySelector('svg'),label.textContent);
+  button.after(expand);
+  pre.textContent=source;
+  const hit=code.querySelector('mark.match');
+  if(hit) {
+    const range=document.createRange();
+    range.selectNodeContents(code);
+    range.setEndBefore(hit);
+    const start=range.toString().length-(code.textContent.length-code.textContent.trimStart().length);
+    if(start>=0) pre.replaceChildren(source.slice(0,start),hit.cloneNode(true),source.slice(start+hit.textContent.length));
+  }
   code.closest('pre').replaceWith(frame);
   let instance, generation=0, fallback=false;
   function dispose() { ++generation; instance?.destroy(); instance=null; }
@@ -41,14 +56,15 @@ export function diagram(code, getDark) {
     error.hidden=false;
     canvas.hidden=true;
     pre.hidden=false;
-    button.hidden=true;
+    button.hidden=expand.hidden=true;
   }
   async function draw() {
     dispose();
     fallback=false;
     canvas.replaceChildren();
     pre.hidden=error.hidden=true;
-    button.hidden=canvas.hidden=false;
+    button.hidden=canvas.hidden=expand.hidden=false;
+    expand.disabled=true;
     button.setAttribute('aria-pressed','false');
     button.textContent='Source';
     const ticket = generation;
@@ -59,6 +75,7 @@ export function diagram(code, getDark) {
         instance=mount(canvas,source,{idPrefix:id,zoom:'auto',limit:maxSourceLength,
           outputLimit:4000000,maxEdges,sanitize:clean});
         if (instance.error) throw instance.error;
+        expand.disabled=false;
         label.textContent='Pele';
         return;
       } catch(e) {
@@ -78,20 +95,23 @@ export function diagram(code, getDark) {
       const svg=clean(result.svg);
       if (!svg) throw Error('Missing SVG');
       canvas.replaceChildren(svg);
+      expand.disabled=false;
       label.textContent=fallback?'Mermaid.js · fallback':'Mermaid.js';
     } catch(e) { if (generation===ticket) failed(e); }
   }
   button.onclick=()=>{
     const visible=pre.hidden;
     pre.hidden=!visible;
-    canvas.hidden=visible;
+    canvas.hidden=expand.hidden=visible;
     button.setAttribute('aria-pressed',String(visible));
     button.textContent=visible?'Diagram':'Source';
     if(!visible) instance?.refresh();
   };
+  if(saved) select.value=saved.engine;
   select.onchange=draw;
   draw();
-  return {dispose, refreshTheme(){
+  if((saved?.source??!!hit) && !button.hidden) button.click();
+  return {dispose, state:()=>({engine:select.value,source:!pre.hidden && !button.hidden}), refreshTheme(){
     if(fallback || select.value==='mermaid') {
       const viewingSource = !pre.hidden && !button.hidden;
       draw();
