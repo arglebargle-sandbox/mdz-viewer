@@ -124,7 +124,11 @@ The Windows shell in the investigation chat reported `CODEX_SANDBOX_NETWORK_DISA
 - [Windows sandbox permissions](https://learn.chatgpt.com/docs/windows/windows-sandbox) apply to the local command and its children. Where the Codex permission picker is available, prefer one-time approval for the transfer or a [named workspace profile](https://learn.chatgpt.com/docs/permissions) with network access. Browser permissions and app approvals are separate.
 - [Local managed policy](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security#local-networking-and-private-resources) can restrict command networking. An admin domain rule alone cannot enable networking in an offline sandbox.
 
-For test I, change one setting at a time. In a fresh chat, verify the execution location and effective shell network access before repeating G with the original item. Confirm the local copy against the known digest and inspect the breadcrumb. Restore the previous setting after the test.
+### 2026-12-22 · Test I deferred
+
+The user found no network override in the Windows Work interface. The investigation session still reports `CODEX_SANDBOX_NETWORK_DISABLED=1`, and its managed approval policy disables requests to run commands outside the sandbox. No supported user override has been established for this session. The cloud control and Codex profiles above apply in other contexts and should not be prerequisites for using MDZ Viewer.
+
+Treat restricted shell networking as the baseline. Keep the local preview path independent of network access. Revisit I only if a supported host transfer supplies a workspace copy or a test environment permits retrieval. Verify the exact source item, digest and viewer breadcrumb before marking Space preview as working.
 
 ## Next checks
 
