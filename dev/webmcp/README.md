@@ -16,16 +16,7 @@ If the installer reports a discovery failure, run `codex plugin list -m mdz-view
 
 ## Chat attachment experiment (0.5.0-alpha.1)
 
-On Windows Desktop with MDZ Viewer 0.4.1, a direct Windows path opened a locally generated archive in one click. No manual download or extraction was needed.
-
-| Test | Link to `Orbit-Notes.mdz` | Observed result |
-| --- | --- | --- |
-| A | Direct Windows path to the repository sample | MDZ Viewer rendered “A clock in the sky” |
-| B | `sandbox:` link to a locally generated copy | “Archive previews aren't supported yet” |
-| C | ChatGPT Library link | “Preview not available” |
-| D | Direct Windows path to the same file as B | MDZ Viewer rendered “A clock in the sky” |
-
-A and B had matching SHA-256 hashes. B and D varied only the link format. The viewer breadcrumb for D showed `outputs/mdz-routing-050/Orbit-Notes.mdz`, confirming it opened the generated file. For a file already on the current machine, use a link like `[Orbit-Notes.mdz](C:/Tools/Orbit-Notes.mdz)` with its actual absolute path. Cloud-generated attachments still need a separate test.
+For a locally generated archive, link directly to its absolute Windows path, for example `[Orbit-Notes.mdz](C:/Tools/Orbit-Notes.mdz)`. On Windows Desktop with MDZ Viewer 0.4.1, this opened the viewer in one click. A `sandbox:` link to the same file opened the built-in archive preview. See `research/chatgpt-file-routing.md` in the source repository for the test results and open questions.
 
 The [file entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md) receives a name and an opaque resource URI. The [file input declaration](https://developers.openai.com/plugins/reference#define-file-inputs) asks ChatGPT to supply attachment metadata when calling a tool. It does not register a click handler.
 

@@ -1,0 +1,58 @@
+# Opening MDZ files from ChatGPT
+
+**Last updated 2026-12-22 · 0.5.0 investigation**
+
+**For a file already on the Windows machine, use its absolute path in the chat link.** On the tested ChatGPT Desktop build, clicking that link opened MDZ Viewer in the side panel without a manual download or extraction. The same file linked with `sandbox:` opened Desktop's built-in archive preview.
+
+The remaining question is whether a file held only in ChatGPT can reach the viewer without manual file management. Keep direct link clicks, explicit tool calls and in-viewer file selection separate when evaluating that question.
+
+## 2026-12-22 · Desktop link tests
+
+Windows 11, ChatGPT Desktop with Codex, MDZ Viewer 0.4.1. The exact Desktop build number was not recorded. The user clicked the links in chat and supplied screenshots of the resulting tabs.
+
+| Test | Link to `Orbit-Notes.mdz` | Observed side panel |
+| --- | --- | --- |
+| A | Absolute Windows path to the [repository sample](../Orbit-Notes.mdz) | MDZ Viewer rendered “A clock in the sky” |
+| B | `sandbox:` link to a copy generated locally in the chat workspace | “Archive previews aren't supported yet” |
+| C | ChatGPT Library link to the uploaded sample | “Preview not available” with download and attachment options |
+| D | Absolute Windows path to the **same file as B** | MDZ Viewer rendered “A clock in the sky” |
+
+**B and D isolate the effect of the link format.** D's breadcrumb ended in `outputs/mdz-routing-050/Orbit-Notes.mdz`, confirming that Desktop opened the generated file. The experiment shows which preview appeared. It does not establish how Desktop internally selects a handler.
+
+### Reproduce the comparison
+
+1. Use a local chat with the production viewer enabled. Copy the sample into a local output directory and verify both files with `Get-FileHash`.
+2. Present the links separately. In the first attempt, two links with the same filename appeared as blank table cells. The cause remains unknown.
+3. For B and D, substitute the same real path into both examples below. Click each link manually, then record the tab title, breadcrumb and visible heading or error. For C, open the Library link without downloading the file.
+
+~~~markdown
+B · [Generated archive](sandbox:/C:/example/Orbit-Notes.mdz)
+
+D · [Orbit-Notes.mdz](C:/example/Orbit-Notes.mdz)
+~~~
+
+The original and generated copies were each 1,326 bytes with SHA-256 `19a91ba6faa20fa4d8e1cd8067b09b16b0fee4ace62de39e36044d9711d348ff`. Library accepted the same upload as `application/zip`. DNS restrictions prevented an independent hash check of the stored copy. B used a Windows workspace file. A cloud-generated attachment still needs its own test.
+
+## 2026-12-22 · Attachment experiment
+
+The [file extension entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#file-extension-entrypoint) supplies a filename and an opaque `resourceUri` when Desktop opens a file with the viewer. The [production handler](../plugin/server.mjs) uses this contract. The [OpenAI file input declaration](https://developers.openai.com/plugins/reference#define-file-inputs) describes how ChatGPT supplies file metadata to a tool. A successful tool call alone would leave the original click behavior unresolved.
+
+The development build `0.5.0-alpha.1` adds [a separate MCP tool](../dev/file-params.mjs), `mdz_dev_file_params`. It validates the shape of a file ID and HTTPS URL, reports whether optional metadata matches MDZ and ZIP, and reads zero archive bytes. It never echoes the supplied ID, URL or filename. The [development panel](../dev/diagnostics.js) also checks for `selectFiles` and `getFileDownloadUrl` without invoking them.
+
+| Verification | Result |
+| --- | --- |
+| [Simulated attachment inputs](../tests/file-params.mjs) | Passed metadata, rejection and redaction checks |
+| Browser and package tests | Full suite passed. All 14 production files matched 0.4.1 byte for byte |
+| Temporary Codex profile | CLI installed and enabled the dev plugin. Cached runtime files matched the package |
+| App-server discovery in that profile | Both MCP servers reported Windows error 5, “Access is denied”. Live Desktop delivery remains unverified |
+
+## Next checks
+
+- [ ] Follow the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a non-sensitive Library attachment. Record tool discovery and receipt of host-supplied metadata separately.
+- [ ] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags. Function availability alone cannot establish that selection or retrieval works.
+- [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
+- [ ] Evaluate a bundled skill that emits direct links for verified local Windows paths. Preserve offline operation of the production viewer.
+
+## Updating this record
+
+When new evidence arrives, update the recommendation and checkboxes above and add a dated entry with the client and plugin versions, file origin, action, observed result and remaining uncertainty. Preserve earlier results when behavior changes. Keep account identifiers, signed URLs and private paths out of the record.
