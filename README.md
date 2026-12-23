@@ -4,18 +4,19 @@ Read local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side pane
 
 The viewer renders offline, blocks remote images and leaves the archive unchanged. The release plugin exposes only the `.mdz` file handler. It does not send document contents to a model or an external renderer.
 
-## Install on Windows
+## Install or update on Windows
 
 1. Install [Bun](https://bun.sh/) and the [Codex CLI](https://developers.openai.com/codex/cli/). Check that `bun --version` and `codex --version` work in PowerShell.
 2. Download the **MDZ-Viewer** ZIP from the [latest release](https://github.com/arglebargle-sandbox/mdz-viewer/releases/latest). Extract the entire ZIP into a folder you can keep. Codex uses this folder as its local marketplace.
-3. Open PowerShell in that folder and run the command below. It tests the bundled plugin, installs it and checks Desktop's file handler registration.
-4. Restart ChatGPT Desktop after installation.
+3. For an update, fully quit ChatGPT Desktop, including the tray app. Leave the previous folder in place.
+4. Open PowerShell in the new folder and run the command below. It tests the package, updates the marketplace path if needed, verifies the installed files and checks file handler registration.
+5. Restart ChatGPT Desktop and try a sample. Once the new version works, you can remove the old folder if you used a different one.
 
 ```powershell
 bun .\check.mjs --install
 ```
 
-**Upgrading from a different folder?** Fully quit Desktop, including the tray app. Follow [Uninstall](#uninstall) first to release the previous marketplace path. Keep the old folder until you've tested the new version.
+Starting with 0.4.1, the new installer handles upgrades from older releases without a manual uninstall. It only switches the dedicated local marketplace for this viewer. If registration or file verification fails during a folder change, it tries to restore the previous source and plugin. If only app-server discovery fails, the new files stay installed. Retry with `bun .\check.mjs --host`.
 
 ## Open a local archive
 

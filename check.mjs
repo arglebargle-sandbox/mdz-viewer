@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {installViewer} from './install.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const marketplace=JSON.parse(readFileSync(join(root,'.agents/plugins/marketplace.json'),'utf8'));
@@ -70,10 +71,12 @@ function checkServer() {
   return page.text;
 }
 
-function cli(args) {
-  const r=spawnSync(cmd,args,{cwd:root,stdio:'inherit',windowsHide:true});
+function cli(args,json=false) {
+  const r=spawnSync(cmd,json?[...args,'--json']:args,{cwd:root,windowsHide:true,timeout:60000,
+    stdio:json?['ignore','pipe','pipe']:'inherit',encoding:'utf8',maxBuffer:4*1024*1024});
   if(r.error) throw r.error;
-  if(r.status!==0) throw Error('Codex command failed: '+args.join(' '));
+  if(r.status!==0) throw Error('Codex command failed: '+args.join(' ')+'\n'+(r.stderr||'').trim());
+  if(json) return JSON.parse(r.stdout);
 }
 function checkDesktop() {
   if(process.platform!=='win32') return;
@@ -88,7 +91,7 @@ function checkDesktop() {
     {windowsHide:true,timeout:10000,stdio:'ignore'});
   const hint='Fully quit ChatGPT Desktop, including the tray app, before switching plugins.';
   if(r.status===10) throw Error(hint+' Run this command again in a separate PowerShell window. No plugin changes made.');
-  if(r.status!==0) console.warn('Could not check for ChatGPT Desktop. '+hint);
+  if(r.status!==0) throw Error('Could not check for ChatGPT Desktop. No plugin changes made.');
 }
 function removeOldPlugin(id) {
   try { cli(['plugin','remove',id]); }
@@ -147,11 +150,13 @@ try {
     removeOldPlugin(viewer);
     console.log('Probe restored. Restart Desktop.');
   } else if(action==='--install'||action==='--replace-probe'){
-    if(!existsSync(join(root,'.agents','plugins','marketplace.json'))) throw Error('Extract the whole package first.');
-    cli(['plugin','marketplace','add',root]);
-    cli(['plugin','add',viewer]);
-    console.log('Viewer installed. Checking the Codex app server.');
-    await hostCheck();
+    for(const base of ['Orbit-Notes','Inside-MDZ'])
+      if(!existsSync(join(root,base+extension))) throw Error('Missing '+base+extension+'. Extract the whole package first.');
+    const path=installViewer({root,name,version:manifest.version,checkDesktop,
+      run:(...args)=>cli(['plugin',...args],true)});
+    console.log('PASS  Installed and verified '+viewer+' '+manifest.version+' at '+path);
+    try { await hostCheck(); }
+    catch(e) { throw Error(e.message+'\nThe plugin files are installed. Retry discovery with bun ./check.mjs --host.'); }
     if(action==='--replace-probe') removeOldPlugin(probe);
     console.log('Restart Desktop. Ask ChatGPT to render either sample link and open it in the chat.');
     printLink();

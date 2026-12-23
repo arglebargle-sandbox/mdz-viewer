@@ -15,12 +15,12 @@
     "fflate": "0.8.4",
     "playwright-core": "1.66.1"
   },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "scripts": {
     "build": "node build.mjs",
     "build:dev": "node build.mjs --dev",
     "install:dev": "node build.mjs --dev && bun dist/dev/check.mjs --install",
-    "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node test.mjs && node dev/webmcp/test.mjs",
+    "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node tests/installer.mjs && node test.mjs && node dev/webmcp/test.mjs",
     "package": "node build.mjs && node package.mjs",
     "package:dev": "node build.mjs --dev && node package.mjs --dev",
     "sample": "node sample.mjs && node scripts/orbit-sample.mjs"

@@ -49,7 +49,7 @@ for(const target of [release,dev]) {
     }
   } else {
     assert.deepEqual(Object.keys(files).sort(),[
-      '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
+      '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','install.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
       'plugin/.codex-plugin/plugin.json','plugin/.mcp.json','plugin/target.json',
       'plugin/server.mjs','plugin/viewer.html','plugin/THIRD_PARTY_NOTICES.txt'
     ].sort());

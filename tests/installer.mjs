@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {installViewer} from '../install.mjs';
+
+// Exercise both packages without using the developer's Codex profile.
+const tmp=mkdtempSync(join('dist','mdz-install-'));
+try {
+  for(const dev of [false,true]) {
+    const name=dev?'mdz-viewer-dev':'mdz-viewer', market=name+'-local', id=name+'@'+market;
+    const folder=dev?'plugin-dev':'plugin';
+    const before=join(tmp,name+' old'), root=join(tmp,name+' new');
+    const version='1.0.1';
+    function fixture(base,v) {
+      const plugin=join(base,folder);
+      mkdirSync(join(base,'.agents/plugins'),{recursive:true});
+      mkdirSync(join(plugin,'.codex-plugin'),{recursive:true});
+      writeFileSync(join(base,'.agents/plugins/marketplace.json'),JSON.stringify({
+        name:market,plugins:[{name,source:{source:'local',path:'./'+folder}}]
+      }));
+      writeFileSync(join(plugin,'.codex-plugin/plugin.json'),JSON.stringify({name,version:v}));
+      for(const file of ['.mcp.json','target.json','server.mjs','viewer.html']) writeFileSync(join(plugin,file),v);
+    }
+    fixture(before,'1.0.0');
+    fixture(root,version);
+    for(const mode of ['fresh','repeat','upgrade','uninstalled','running','disabled','git','shared','register','refresh','wrong-cache']) {
+      let registered=mode==='fresh'?null:mode==='repeat'?root:before;
+      let cached=mode==='uninstalled'?null:registered;
+      const changes=[];
+      const run=(command,arg,value)=>{
+        if(command==='marketplace' && arg==='list')
+          return {marketplaces:[{name:'unrelated',root:tmp},...(registered?[{name:market,root:registered}]:[])]};
+        if(command==='list') {
+          assert.equal(arg,'-m');
+          assert.equal(value,market);
+          const viewer={pluginId:id,version:cached===root?version:'1.0.0',enabled:mode!=='disabled',
+            marketplaceSource:{sourceType:mode==='git'?'git':'local',source:registered}};
+          return {installed:cached?[viewer]:[],available:!cached||mode==='shared'?[viewer]:[]};
+        }
+        changes.push(command+' '+arg);
+        if(command==='marketplace') {
+          if(arg==='remove') { assert.equal(value,market); registered=null; return {}; }
+          assert.equal(arg,'add');
+          assert.equal(registered,null);
+          if(mode==='register' && value===root) throw Error('registration failed');
+          registered=value;
+          return {marketplaceName:market,installedRoot:value};
+        }
+        assert.equal(command,'add');
+        assert.equal(arg,id);
+        if(mode==='refresh' && registered===root) throw Error('refresh failed');
+        cached=registered;
+        return {pluginId:id,version:cached===root?version:'1.0.0',
+          installedPath:join(mode==='wrong-cache'?before:cached,folder)};
+      };
+      const checkDesktop=()=>{if(mode==='running') throw Error('Desktop is running');};
+      const execute=()=>installViewer({root,name,version,run,checkDesktop,log:()=>{}});
+      if(['running','disabled','git','shared'].includes(mode)) {
+        assert.throws(execute,/running|disabled|safely update/);
+        assert.deepEqual(changes,[]);
+      } else if(['register','refresh','wrong-cache'].includes(mode)) {
+        assert.throws(execute,/Restored the previous marketplace/);
+        assert.equal(registered,before);
+        assert.equal(cached,before);
+      } else {
+        assert.equal(execute(),join(root,folder));
+        assert.equal(registered,root);
+        assert.equal(cached,root);
+        if(mode==='repeat') assert.deepEqual(changes,['add '+id]);
+      }
+    }
+    console.log('PASS ',name,'install, repeat, upgrade, guard checks and rollback');
+  }
+} finally {
+  rmSync(tmp,{recursive:true,force:true});
+}

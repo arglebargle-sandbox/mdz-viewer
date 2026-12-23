@@ -4,7 +4,7 @@ Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop 
 
 ## Install and try it
 
-1. Extract the entire development ZIP to a folder you can keep. Codex uses that folder as its marketplace. With Bun and the Codex CLI on your PATH, open PowerShell there and run `bun .\check.mjs --install`.
+1. Extract the entire development ZIP to a folder you can keep. For an upgrade, quit ChatGPT Desktop including the tray app and keep the old folder in place. With Bun and the Codex CLI on your PATH, open PowerShell in the new folder and run `bun .\check.mjs --install`. Starting with 0.4.1 this switches the development marketplace automatically. The production installation stays separate.
 2. Restart ChatGPT Desktop. Ask ChatGPT to render either sample link printed by the installer and click it in the same local chat. Use a direct Windows path such as `[Inside-MDZ.mdzdev](C:/Tools/MDZ-Viewer-Dev/Inside-MDZ.mdzdev)`. A `sandbox:` prefix can route the request to a remote download instead. Run `bun .\check.mjs --link` in the extracted folder to print both links again. Choose **MDZ Viewer Dev** if prompted.
 3. Check the **DEV** row. **WebMCP registered · 3** means the frame registered all three tools. If the host blocks WebMCP or lacks support, expand **DEV** to inspect the viewer manually.
 4. Open **Orbit-Notes.mdzdev**. Confirm that the equation is typeset and the footnote opens in place. Ask the agent to search for `centripetal` and select the first result. The folded derivation should open with the word highlighted. Reload and verify that the embedded section still shows its own math and warning.
@@ -41,9 +41,9 @@ With Node.js 24, npm, Bun and Chrome installed, run `npm ci` once, then `bun run
 - `bun run test` checks both builds in a simulated host. It verifies both handlers, the release file list, source maps and exclusion of development tools. It does not install plugins.
 - `bun run package:dev` produces a standalone development ZIP with the samples and source map.
 
-## Remove or move the development installation
+## Uninstall the development plugin
 
-Fully quit ChatGPT Desktop, including the tray app, to release the plugin cache. Run these commands in a separate PowerShell window before installing from a different folder.
+Fully quit ChatGPT Desktop, including the tray app, to release the plugin cache. Run these commands in a separate PowerShell window only for a full uninstall.
 
 ```powershell
 codex plugin remove mdz-viewer-dev@mdz-viewer-dev-local

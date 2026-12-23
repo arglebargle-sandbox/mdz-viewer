@@ -6,7 +6,7 @@ import {verifyRelease} from './targets.mjs';
 // Explicit paths only. Never zip working copies of archives, test output or dev sources.
 export function packageFiles(target) {
   const {root,folder,extension,dev}=target;
-  const paths=['.agents/plugins/marketplace.json','README.md','check.mjs',
+  const paths=['.agents/plugins/marketplace.json','README.md','check.mjs','install.mjs',
     ...['.codex-plugin/plugin.json','.mcp.json','target.json','server.mjs','viewer.html','THIRD_PARTY_NOTICES.txt']
       .map(path=>folder+'/'+path)];
   if(dev) paths.push('mdz-viewer-dev.js.map');

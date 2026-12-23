@@ -22,6 +22,7 @@ export function prepareDevelopment(target) {
   copyFileSync('dev/target.json',join(dir,'target.json'));
   copyFileSync('plugin/server.mjs',join(dir,'server.mjs'));
   copyFileSync('check.mjs',join(root,'check.mjs'));
+  copyFileSync('install.mjs',join(root,'install.mjs'));
   copyFileSync('dev/webmcp/README.md',join(root,'README.md'));
   for(const base of ['Inside-MDZ','Orbit-Notes','routing-test'])
     writeFileSync(join(root,base+extension),fixture(base+'.mdz'));
