@@ -14,6 +14,16 @@ For your own test, copy an archive and change only the copy's extension, for exa
 
 If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
 
+## Preview links (0.5.0-alpha.2)
+
+Keep the regular viewer installed to open `.mdz` links. This development build bundles `preview-mdz` so you can test the chat workflow without replacing the production viewer.
+
+1. In a fresh local Windows chat, ask for a preview link to a specific local `.mdz` using its full path. Try a folder and filename with spaces. Click the link and check the viewer breadcrumb. If automatic selection fails, try the explicit prompt `Use $preview-mdz to link this archive` and supply the path.
+2. In a separate test, select a non-sensitive Library archive and ask for a side-panel preview. If the host can retrieve it, the agent verifies the local copy and returns a link. This leaves a copy in the chat workspace. The original Library link still opens the host preview.
+3. If transfer fails, expect an explanation without a link to an unrelated file. A local preview should still work offline.
+
+The bundled Bun helper checks for a regular MDZ file within the 24 MiB limit and checks the ZIP header and end record. For a transferred file it checks the destination directory and optionally verifies a trusted SHA-256. It does not fetch URLs or extract files. The viewer checks archive contents when you click the link.
+
 ## Chat attachment experiment (0.5.0-alpha.1)
 
 For a locally generated archive, link directly to its absolute Windows path, for example `[Orbit-Notes.mdz](C:/Tools/Orbit-Notes.mdz)`. On Windows Desktop with MDZ Viewer 0.4.1, this opened the viewer in one click. A `sandbox:` link to the same file opened the built-in archive preview. See `research/chatgpt-file-routing.md` in the source repository for the test results and open questions.

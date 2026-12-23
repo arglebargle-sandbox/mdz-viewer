@@ -82,6 +82,16 @@ The direct upload appeared as `Orbit-Notes(1).mdz` with a different Library ID f
 
 As a separate fallback, the Library connector prepared the newly uploaded item for a local copy. The transfer failed during DNS resolution before the archive could be verified or opened. No transfer credentials were forwarded to the plugin. A successful copy would allow the agent to offer a direct Windows link, but would still require an agent action before the click.
 
+## 2026-12-22 · Agent-assisted preview in 0.5.0-alpha.2
+
+The development plugin now bundles [preview-mdz](../dev/skills/preview-mdz/SKILL.md). The agent can link an existing Windows file or request a private workspace copy through the host's authorized Library transfer. The regular viewer handles the resulting `.mdz` link. Selecting a Library link directly still follows Desktop's own routing.
+
+The [link helper](../dev/skills/preview-mdz/scripts/link.mjs) checks the local drive path, file type, 24 MiB limit, ZIP header and end record. The transfer workflow passes the destination directory for a containment check and a trusted SHA-256 when available. The helper has no network client. An incomplete transfer or an ambiguous file selection must never fall back to another file with the same name.
+
+- **Verified locally.** Codex CLI 0.178.0 upgraded alpha.1 to alpha.2 in an isolated profile. The app server listed the bundled skill as enabled. The installed helper emitted the same space-containing link format as E. All 18 staged files matched the ZIP. The production runtime matched 0.4.1.
+- **Simulated.** [Transfer checks](../tests/preview-links.mjs) used a local copy of the known sample. They covered destination containment, matching and incorrect checksums, truncated files, long ZIP comments and invalid paths. A separate dry run of the DNS failure produced an explanation without a guessed link.
+- **Pending.** The Windows executor reported networking disabled. The prior Library transfer failed at DNS resolution. No successful cloud retrieval or fresh Desktop chat invocation has been observed. CLI discovery alone does not establish automatic selection in a new chat.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.

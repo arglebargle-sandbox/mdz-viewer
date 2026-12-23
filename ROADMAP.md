@@ -40,7 +40,7 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 
 - [x] Compare two links to the same generated `.mdz` on Windows. The absolute Windows path opened MDZ Viewer 0.4.1. The `sandbox:` link opened Desktop's built-in archive preview.
 - [x] Verify a direct link with spaces in both the folder and filename. Desktop opened the correct archive when the Markdown destination was wrapped in angle brackets.
-- [ ] Bundle a skill that verifies the archive exists on the current machine and returns a direct Markdown link using its absolute Windows path. Never invent a local path for a remote file.
+- [x] Bundle a local link skill in MDZ Viewer Dev 0.5.0-alpha.2. Check the Windows path, size and ZIP structure before returning a direct Markdown link.
 - [ ] Test the installed skill in a fresh Desktop chat. Generate an archive, click the returned link, and confirm the viewer opens that file. Include a path with spaces.
 
 **Cloud-generated archives and ChatGPT Library**
@@ -51,7 +51,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Verify that Desktop discovers `mdz_dev_file_params`. A Library mention supplied a reference without the required file ID and download URL.
 - [x] Check the live development frame for `selectFiles` and `getFileDownloadUrl`. Neither was exposed in the tested session.
 - [x] Compare a direct upload with a Library mention. Both exposed a filename and Library ID. Neither supplied a usable diagnostic input in the tested chat.
-- [ ] Test automatic retrieval into the workspace followed by a direct Windows link. DNS resolution blocked the first transfer.
+- [x] Add an agent-assisted Library workflow to the development build. Use the host transfer receipt, verify the destination and check the source hash when available. Test with a simulated transfer.
+- [ ] Test live retrieval into the workspace followed by a direct Windows link. DNS resolution blocked the first transfer.
 - [ ] If Desktop supports a handoff, prototype it in the development plugin. Document which routes work in one click and which require an explicit action. Keep local viewing offline.
 
 ### Work with the open archive

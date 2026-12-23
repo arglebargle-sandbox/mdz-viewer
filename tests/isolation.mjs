@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {targetFor,verifyRelease} from '../scripts/targets.mjs';
 import {packageFiles} from '../scripts/package-files.mjs';
 import {checkFileParams} from './file-params.mjs';
+import {checkPreviewLinks} from './preview-links.mjs';
 
 const release=targetFor(false), dev=targetFor(true);
 for(const key of ['name','tool','uri','marketplace','extension']) assert.notEqual(release[key],dev[key]);
@@ -43,6 +44,8 @@ for(const target of [release,dev]) {
   assert.equal(html.includes('mdz-diagnostics'),target.dev);
   assert.equal(html.includes('sourceURL=mdz-viewer-dev.js'),target.dev);
   if(target.dev) {
+    assert.equal(json(dir+'.codex-plugin/plugin.json').skills,'./skills/');
+    checkPreviewLinks(target,files);
     assert.deepEqual(files[dir+'file-params.mjs'],readFileSync('dev/file-params.mjs'));
     checkFileParams(target,json(dir+'.mcp.json').mcpServers['mdz-file-params']);
     const map=json('mdz-viewer-dev.js.map');
@@ -51,9 +54,13 @@ for(const target of [release,dev]) {
       assert.ok(index>=0 && map.sourcesContent[index]===readFileSync(file,'utf8'));
     }
   } else {
+    assert.equal(json(dir+'.codex-plugin/plugin.json').skills,undefined);
     const devMarkers=/openai\/fileParams|mdz-file-params|mdz_dev_file_params|window\.openai\.(?:selectFiles|getFileDownloadUrl)/;
-    for(const [path,data] of Object.entries(files))
+    for(const [path,data] of Object.entries(files)) {
+      // The roadmap documents the prototype. Only shipped code and configuration can activate it.
+      if(path==='ROADMAP.md' || path==='README.md') continue;
       assert.ok(!devMarkers.test(data.toString('utf8')),'Development file input in '+path);
+    }
     assert.deepEqual(Object.keys(files).sort(),[
       '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','install.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
       'plugin/.codex-plugin/plugin.json','plugin/.mcp.json','plugin/target.json',

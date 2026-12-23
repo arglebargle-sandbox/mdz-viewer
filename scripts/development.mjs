@@ -2,6 +2,9 @@ import {copyFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fixture} from './fixtures.mjs';
 
+export const previewFiles=['SKILL.md','agents/openai.yaml','scripts/link.mjs']
+  .map(file=>'skills/preview-mdz/'+file);
+
 export function prepareDevelopment(target) {
   const {root,dir,folder,title,name,version,marketplace,extension}=target;
   function save(path,value) {
@@ -15,7 +18,7 @@ export function prepareDevelopment(target) {
   });
   save(join(dir,'.codex-plugin/plugin.json'),{
     name,version,description:'Inspect local MDZip archives with development-only WebMCP tools.',
-    mcpServers:'./.mcp.json',interface:{displayName:title,shortDescription:'Read .mdzdev files and test viewer controls',
+    skills:'./skills/',mcpServers:'./.mcp.json',interface:{displayName:title,shortDescription:'Read .mdzdev files and test viewer controls',
       category:'Developer Tools',capabilities:['Interactive','Read']}
   });
   save(join(dir,'.mcp.json'),{mcpServers:{
@@ -23,6 +26,10 @@ export function prepareDevelopment(target) {
     'mdz-file-params':{command:'bun',args:['./file-params.mjs'],cwd:'.'}
   }});
   copyFileSync('dev/file-params.mjs',join(dir,'file-params.mjs'));
+  for(const file of previewFiles) {
+    mkdirSync(dirname(join(dir,file)),{recursive:true});
+    copyFileSync(join('dev',file),join(dir,file));
+  }
   copyFileSync('dev/target.json',join(dir,'target.json'));
   copyFileSync('plugin/server.mjs',join(dir,'server.mjs'));
   copyFileSync('check.mjs',join(root,'check.mjs'));
