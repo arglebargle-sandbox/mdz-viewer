@@ -2,7 +2,7 @@
 
 Read local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. Search across Markdown pages, follow internal links and inspect images, Mermaid diagrams and tables without unpacking the archive.
 
-The viewer renders offline, blocks remote images and leaves the archive unchanged. The release plugin exposes only the `.mdz` file handler. It does not send document contents to a model or an external renderer.
+The viewer renders offline, blocks remote images and leaves the archive unchanged. Its only MCP tool is the `.mdz` file handler. A local helper checks archives and formats preview links without uploading or extracting files.
 
 ## Install or update on Windows
 
@@ -20,15 +20,26 @@ Starting with 0.4.1, the new installer handles upgrades from older releases with
 
 ## Open a local archive
 
-The installer prints two sample links. To print them again, run `bun .\check.mjs --link`. Ask ChatGPT in a local Windows chat to return either link unchanged as a clickable link. Click it and choose **MDZ Viewer** if prompted.
+In a Windows Desktop chat, ask for a preview link and give the full path. Click the returned filename and choose **MDZ Viewer** if prompted. Try a request like this one.
 
-For another archive, substitute its absolute Windows path with forward slashes. For example, ask ChatGPT to return this Markdown as a link.
+> Give me a preview link for C:\Notes\Orbit Notes.mdz
 
-```markdown
-[Example.mdz](C:/Documents/Example.mdz)
+For an archive generated in the chat, ask to save it locally and include a preview link. The file must stay on this computer at that path. A Space selection works for local preview only when Desktop supplies an accessible local file. A Space link by itself opens Desktop's own preview.
+
+To generate the Markdown yourself, run either command from the extracted folder. The first prints both sample links. The second checks one file and prints its link.
+
+```powershell
+bun .\check.mjs --link
+bun .\check.mjs --link 'C:\Notes\Orbit Notes.mdz'
 ```
 
-If Desktop shows **Couldn't load this file** before the viewer toolbar appears, check the link. A `sandbox:/C:/...` link can send the path to a remote download service and fail with HTTP 404. Use the direct drive path above. Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
+The helper checks the extension, file size and ZIP boundaries. The viewer checks the archive contents when opened. For paths with spaces or parentheses, keep the angle brackets around the destination.
+
+```markdown
+[Orbit Notes.mdz](<C:/Notes/Orbit Notes.mdz>)
+```
+
+If Desktop shows **Archive previews aren't supported yet** or **Couldn't load this file**, check the link. A `sandbox:/C:/...` link can open the built-in archive preview or fail before the plugin loads. Use the direct drive path above. Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
 
 ## Try the samples
 

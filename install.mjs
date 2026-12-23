@@ -6,6 +6,11 @@ const samePath=(a,b)=>relative(realpathSync.native(a),realpathSync.native(b))===
 const readJSON=path=>JSON.parse(readFileSync(path,'utf8'));
 const runtime=['.codex-plugin/plugin.json','.mcp.json','target.json','server.mjs','viewer.html'];
 
+export function previewFiles(dev) {
+  const folder=dev?'preview-mdz':'preview-mdz-local';
+  return ['SKILL.md','agents/openai.yaml','scripts/link.mjs'].map(file=>'skills/'+folder+'/'+file);
+}
+
 export function installViewer({root,name,version,checkDesktop,run,log=console.log}) {
   if(!['mdz-viewer','mdz-viewer-dev'].includes(name)) throw Error('Unknown viewer');
   if(root.includes('#')) throw Error('Codex treats # as a Git ref. Extract the ZIP into a path without #.');
@@ -28,7 +33,10 @@ export function installViewer({root,name,version,checkDesktop,run,log=console.lo
   function refresh(path,expected) {
     const result=run('add',id);
     if(result.pluginId!==id || result.version!==expected) throw Error('Unexpected installed version for '+id);
-    for(const file of runtime) {
+    // Rollback can restore a release that predates preview links.
+    const metadata=readJSON(join(path,folder,runtime[0]));
+    const files=metadata.skills?[...runtime,...previewFiles(name==='mdz-viewer-dev')]:runtime;
+    for(const file of files) {
       if(!readFileSync(join(path,folder,file)).equals(readFileSync(join(result.installedPath,file))))
         throw Error('Installed copy differs from the package: '+file);
     }

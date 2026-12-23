@@ -42,6 +42,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Verify a direct link with spaces in both the folder and filename. Desktop opened the correct archive when the Markdown destination was wrapped in angle brackets.
 - [x] Bundle a local link skill in MDZ Viewer Dev 0.5.0-alpha.2. Check the Windows path, size and ZIP structure before returning a direct Markdown link.
 - [x] Ask for an existing local archive in a fresh Desktop chat. The returned link opened the requested file in MDZ Viewer.
+- [x] Include offline local preview links in the 0.5.0 production package. Support newly generated archives, existing files and local paths supplied by Desktop. Keep remote attachment experiments in the development package.
+- [x] Accept one absolute Windows archive path with `bun .\check.mjs --link`. Test generated files in paths with spaces, invalid inputs and installer verification of the packaged helper.
 - [ ] Generate a new archive in a fresh chat using a path with spaces. Verify that the bundled helper runs and the viewer breadcrumb identifies the generated file.
 
 **Cloud-generated archives and ChatGPT Library**

@@ -193,6 +193,20 @@ The fresh chat reported that workspace parent validation and directory creation 
 
 The alias and receipt issues would remain after fixing the shell syntax alone. A Windows-compatible reader should pass stdin without POSIX shell syntax, resolve a runnable interpreter and validate containment using native paths. Preserve the first underlying error. These are host-side concerns. Keep them separate from the DNS failure during J's Library transfer and from the viewer's offline file handler.
 
+## 2026-12-22 - Local preview integration in 0.5.0
+
+The release package now includes [local preview instructions](../plugin/skills/preview-mdz-local/SKILL.md) and a [shared link helper](../plugin/skills/preview-mdz-local/scripts/link.mjs). The regular MCP server still exposes only `mdz_open`. Development package 0.5.0-alpha.3 marks the attachment experiment for explicit invocation. No viewer code fetches a Library URL.
+
+| Check | Observed result |
+| --- | --- |
+| Existing plugin cache | Bun 1.4.2 could not load the helper from the installed alpha.2 cache. Node 24.24.0 ran the same script against the sample. The packaged instructions include this fallback. |
+| Automated tests | Both packages passed the link checks, installer rollback tests and simulated browser suite. The production HTML differed from 0.4.1 only in the reported version. |
+| Isolated Codex CLI 0.178.0 profile | The installer upgraded 0.4.1 to 0.5.0 and installed alpha.3 alongside it. Both plugins were enabled. The app server listed both preview workflows from the isolated cache. |
+| Handler registration | Both installed servers passed direct MCP tests. The separate app-server host check returned Windows error 5 for both, including a retry with the Bun installation directory first on PATH. Live Desktop activation of these packages remains unverified. |
+| Generated archive | The installed production helper and the extracted package's `--link` command produced identical links to `MDZ Link Tests/First Light.mdz`. The extracted viewer rendered both pages and math in a simulated Chrome host with no external requests. |
+
+The remaining end-to-end check needs the new production package installed in Desktop. Ask a fresh chat to create a local archive in a directory with spaces and include a preview link. Confirm the generated path, the direct link and the viewer breadcrumb.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.

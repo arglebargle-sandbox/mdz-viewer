@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {installViewer} from './install.mjs';
+import {installViewer,previewFiles} from './install.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const marketplace=JSON.parse(readFileSync(join(root,'.agents/plugins/marketplace.json'),'utf8'));
@@ -24,7 +24,16 @@ const file = {name:'routing-test'+extension, resourceUri:'host-resource://fixtur
 const rpc = (id,method,params={}) => ({jsonrpc:'2.0',id,method,params});
 const config = readJSON('.mcp.json').mcpServers[name];
 const cmd = process.platform === 'win32' ? 'codex.exe' : 'codex';
-function printLink() {
+function printLink(args=[]) {
+  if(args.length) {
+    if(development || args.length!==1) throw Error('Use --link alone for samples or --link <absolute .mdz path> in the regular viewer.');
+    const helper=join(dir,'skills/preview-mdz-local/scripts/link.mjs');
+    const result=spawnSync(process.execPath,[helper,args[0]],{encoding:'utf8',windowsHide:true,timeout:10000});
+    if(result.error) throw result.error;
+    if(result.status!==0) throw Error(result.stderr.trim() || 'Could not verify the local archive.');
+    console.log(result.stdout.trimEnd());
+    return;
+  }
   for(const base of ['Orbit-Notes','Inside-MDZ']) printSample(base+extension);
 }
 function printSample(sampleName) {
@@ -38,6 +47,9 @@ function checkServer() {
   assert.equal(sample.length,405);
   assert.equal(createHash('sha256').update(sample).digest('hex'),'30013f3e34514a00426715477ca06f03a228300fd16c9b5de41209f7df218c19');
   assert.equal(manifest.name,name);
+  assert.equal(manifest.skills,'./skills/');
+  for(const path of previewFiles(development))
+    assert.ok(readFileSync(join(dir,path)).length,'Missing preview file: '+path);
   const messages = [
     rpc(1,'initialize',{protocolVersion:'2025-11-25',clientInfo:{name:'smoke-test',version:'1'},capabilities:{}}),
     rpc(undefined,'notifications/initialized'),rpc(2,'tools/list'),rpc(3,'resources/list'),
@@ -138,9 +150,9 @@ async function hostCheck() {
   }
 }
 
-try {
+async function main() {
   const action=process.argv[2];
-  if(action==='--link') { printLink(); process.exit(0); }
+  if(action==='--link') return printLink(process.argv.slice(3));
   assert.match(checkServer(),/MDZ Viewer/);
   if(development && action && !['--install','--host'].includes(action)) throw Error('Use --install or --host.');
   if(action==='--replace-probe'||action==='--restore-probe') checkDesktop();
@@ -162,7 +174,10 @@ try {
     printLink();
   } else if(action==='--host') await hostCheck();
   else if(action) throw Error('Use --install, --replace-probe, --host or --restore-probe.');
-} catch(e) {
+}
+
+try { await main(); }
+catch(e) {
   console.error('FAIL ',e.message);
   process.exit(1);
 }

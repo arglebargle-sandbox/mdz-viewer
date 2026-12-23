@@ -43,9 +43,9 @@ for(const target of [release,dev]) {
   assert.equal(html.includes('mdz_dev_search'),target.dev);
   assert.equal(html.includes('mdz-diagnostics'),target.dev);
   assert.equal(html.includes('sourceURL=mdz-viewer-dev.js'),target.dev);
+  assert.equal(json(dir+'.codex-plugin/plugin.json').skills,'./skills/');
+  checkPreviewLinks(target,files);
   if(target.dev) {
-    assert.equal(json(dir+'.codex-plugin/plugin.json').skills,'./skills/');
-    checkPreviewLinks(target,files);
     assert.deepEqual(files[dir+'file-params.mjs'],readFileSync('dev/file-params.mjs'));
     checkFileParams(target,json(dir+'.mcp.json').mcpServers['mdz-file-params']);
     const map=json('mdz-viewer-dev.js.map');
@@ -54,7 +54,6 @@ for(const target of [release,dev]) {
       assert.ok(index>=0 && map.sourcesContent[index]===readFileSync(file,'utf8'));
     }
   } else {
-    assert.equal(json(dir+'.codex-plugin/plugin.json').skills,undefined);
     const devMarkers=/openai\/fileParams|mdz-file-params|mdz_dev_file_params|window\.openai\.(?:selectFiles|getFileDownloadUrl)/;
     for(const [path,data] of Object.entries(files)) {
       // The roadmap documents the prototype. Only shipped code and configuration can activate it.
@@ -64,7 +63,9 @@ for(const target of [release,dev]) {
     assert.deepEqual(Object.keys(files).sort(),[
       '.agents/plugins/marketplace.json','README.md','ROADMAP.md','check.mjs','install.mjs','Inside-MDZ.mdz','Orbit-Notes.mdz','routing-test.mdz',
       'plugin/.codex-plugin/plugin.json','plugin/.mcp.json','plugin/target.json',
-      'plugin/server.mjs','plugin/viewer.html','plugin/THIRD_PARTY_NOTICES.txt'
+      'plugin/server.mjs','plugin/viewer.html','plugin/THIRD_PARTY_NOTICES.txt',
+      'plugin/skills/preview-mdz-local/SKILL.md','plugin/skills/preview-mdz-local/agents/openai.yaml',
+      'plugin/skills/preview-mdz-local/scripts/link.mjs'
     ].sort());
     assert.ok(!Object.keys(files).some(key=>/dev\/|\.mdzdev$|\.map$/.test(key)));
   }

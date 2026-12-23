@@ -1,0 +1,4 @@
+interface:
+  display_name: "Preview local MDZ"
+  short_description: "Link a local MDZ archive to the Windows side panel"
+  default_prompt: "Use $preview-mdz-local to give me a preview link for this local archive."

@@ -1,4 +1,6 @@
 interface:
-  display_name: "Preview MDZ"
-  short_description: "Open MDZ archives in the Windows side panel"
+  display_name: "MDZ attachment experiment"
+  short_description: "Test the development viewer's attachment workflow"
   default_prompt: "Use $preview-mdz to give me a side-panel link for this archive."
+policy:
+  allow_implicit_invocation: false

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
-import {join} from 'node:path';
-import {installViewer} from '../install.mjs';
+import {dirname,join} from 'node:path';
+import {installViewer,previewFiles} from '../install.mjs';
 
 // Exercise both packages without using the developer's Codex profile.
 const tmp=mkdtempSync(join('dist','mdz-install-'));
@@ -18,12 +18,20 @@ try {
       writeFileSync(join(base,'.agents/plugins/marketplace.json'),JSON.stringify({
         name:market,plugins:[{name,source:{source:'local',path:'./'+folder}}]
       }));
-      writeFileSync(join(plugin,'.codex-plugin/plugin.json'),JSON.stringify({name,version:v}));
+      const skills=v===version?'./skills/':undefined;
+      writeFileSync(join(plugin,'.codex-plugin/plugin.json'),JSON.stringify({name,version:v,skills}));
+      if(skills) for(const file of previewFiles(dev)) {
+        mkdirSync(dirname(join(plugin,file)),{recursive:true});
+        writeFileSync(join(plugin,file),v);
+      }
       for(const file of ['.mcp.json','target.json','server.mjs','viewer.html']) writeFileSync(join(plugin,file),v);
     }
     fixture(before,'1.0.0');
     fixture(root,version);
-    for(const mode of ['fresh','repeat','upgrade','uninstalled','running','disabled','git','shared','register','refresh','wrong-cache']) {
+    const corrupt=join(tmp,name+' corrupt');
+    fixture(corrupt,version);
+    writeFileSync(join(corrupt,folder,previewFiles(dev).find(f=>f.endsWith('link.mjs'))),'stale helper');
+    for(const mode of ['fresh','repeat','upgrade','uninstalled','running','disabled','git','shared','register','refresh','wrong-cache','wrong-helper']) {
       let registered=mode==='fresh'?null:mode==='repeat'?root:before;
       let cached=mode==='uninstalled'?null:registered;
       const changes=[];
@@ -51,14 +59,14 @@ try {
         if(mode==='refresh' && registered===root) throw Error('refresh failed');
         cached=registered;
         return {pluginId:id,version:cached===root?version:'1.0.0',
-          installedPath:join(mode==='wrong-cache'?before:cached,folder)};
+          installedPath:join(mode==='wrong-cache'?before:mode==='wrong-helper' && cached===root?corrupt:cached,folder)};
       };
       const checkDesktop=()=>{if(mode==='running') throw Error('Desktop is running');};
       const execute=()=>installViewer({root,name,version,run,checkDesktop,log:()=>{}});
       if(['running','disabled','git','shared'].includes(mode)) {
         assert.throws(execute,/running|disabled|safely update/);
         assert.deepEqual(changes,[]);
-      } else if(['register','refresh','wrong-cache'].includes(mode)) {
+      } else if(['register','refresh','wrong-cache','wrong-helper'].includes(mode)) {
         assert.throws(execute,/Restored the previous marketplace/);
         assert.equal(registered,before);
         assert.equal(cached,before);

@@ -4,12 +4,20 @@ import {createHash} from 'node:crypto';
 import {mkdtempSync,mkdirSync,readFileSync,rmSync,truncateSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fixture} from '../scripts/fixtures.mjs';
+import {zipSync,strToU8} from 'fflate';
 
 export function checkPreviewLinks(target,files) {
-  const prefix='skills/preview-mdz/';
+  const skill=target.dev?'preview-mdz':'preview-mdz-local';
+  const prefix='skills/'+skill+'/';
+  const doc=files[target.folder+'/'+prefix+'SKILL.md'].toString();
+  assert.ok(doc.startsWith('---\nname: '+skill+'\n'));
+  const ui=files[target.folder+'/'+prefix+'agents/openai.yaml'].toString();
+  assert.ok(ui.includes('$'+skill+' '));
+  assert.equal(ui.includes('allow_implicit_invocation: false'),target.dev);
   for(const name of ['SKILL.md','agents/openai.yaml','scripts/link.mjs']) {
     const entry=prefix+name;
-    assert.deepEqual(files[target.folder+'/'+entry],readFileSync('dev/'+entry));
+    const source=name==='scripts/link.mjs'?'plugin/skills/preview-mdz-local/'+name:(target.dev?'dev/':'plugin/')+entry;
+    assert.deepEqual(files[target.folder+'/'+entry],readFileSync(source));
   }
   const helper=resolve(target.dir,prefix,'scripts/link.mjs');
   const run=(...args)=>spawnSync('bun',[helper,...args],{encoding:'utf8',windowsHide:true,timeout:10000});
@@ -38,7 +46,26 @@ export function checkPreviewLinks(target,files) {
     const sample=resolve('Orbit-Notes.mdz');
     const local=run(sample);
     assert.equal(local.status,0,local.stderr);
-    assert.equal(local.stdout.trim(),'[Orbit-Notes.mdz]('+sample.replaceAll('\\','/')+')');
+    const dest=sample.replaceAll('\\','/');
+    assert.equal(local.stdout.trim(),'[Orbit-Notes.mdz]('+(/[\s()]/.test(dest)?'<'+dest+'>':dest)+')');
+    if(!target.dev) {
+      const generated=join(root,"Today's Notes.mdz");
+      const archive=Buffer.from(zipSync({'index.md':strToU8('# Generated locally')}));
+      writeFileSync(generated,archive);
+      const expected="[Today's Notes.mdz](<"+generated.replaceAll('\\','/')+'>)';
+      for(const [exe,args] of [['bun',[helper]],[process.execPath,[helper]],['bun',['check.mjs','--link']]]) {
+        const r=spawnSync(exe,[...args,generated],{encoding:'utf8',windowsHide:true,timeout:10000});
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout.trim(),expected);
+      }
+      assert.deepEqual(readFileSync(generated),archive);
+      for(const args of [[copy,copy],['Orbit-Notes.mdz'],[join(tmp,'missing.mdz')]]) {
+        const r=spawnSync('bun',['check.mjs','--link',...args],{encoding:'utf8',windowsHide:true,timeout:10000});
+        assert.equal(r.status,1);
+        assert.equal(r.stdout,'');
+      }
+      console.log('PASS  Generated MDZ in a path with spaces, Node, Bun and standalone --link');
+    }
     const sibling=root+'-other';
     mkdirSync(sibling);
     writeFileSync(join(sibling,name),bytes);
