@@ -92,6 +92,12 @@ The [link helper](../dev/skills/preview-mdz/scripts/link.mjs) checks the local d
 - **Simulated.** [Transfer checks](../tests/preview-links.mjs) used a local copy of the known sample. They covered destination containment, matching and incorrect checksums, truncated files, long ZIP comments and invalid paths. A separate dry run of the DNS failure produced an explanation without a guessed link.
 - **Pending.** The Windows executor reported networking disabled. The prior Library transfer failed at DNS resolution. No successful cloud retrieval or fresh Desktop chat invocation has been observed. CLI discovery alone does not establish automatic selection in a new chat.
 
+## 2026-12-22 · F — Fresh Desktop chat with an existing local file
+
+**Passed.** With MDZ Viewer Dev 0.5.0-alpha.2 enabled, the user asked a new chat for a preview link using the sample's absolute Windows path. The chat returned one clickable filename. The second screenshot showed the production MDZ Viewer, the breadcrumb ending in `MDZ-Viewer-0.4.1 / Orbit-Notes.mdz`, and `index.md` rendered with “A clock in the sky” and the orbital period equation.
+
+The screenshots establish the user-visible result. They do not show which helper produced the link. This was an existing local archive. A Space retrieval needs its own evidence, especially because the chat already knows the local sample path.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
@@ -99,7 +105,8 @@ The [link helper](../dev/skills/preview-mdz/scripts/link.mjs) checks the local d
 - [x] Compare the direct upload with the Library mention. Both surfaced Library references.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
-- [ ] Test the [local link skill planned for 0.5.0](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a local path with spaces and verify that the breadcrumb identifies the generated archive.
+- [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
+- [ ] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a path with spaces and verify both helper invocation and the viewer breadcrumb.
 
 ## Updating this record
 

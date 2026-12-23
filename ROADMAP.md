@@ -41,7 +41,8 @@ Start with one-click preview in the Desktop side panel, without manual downloads
 - [x] Compare two links to the same generated `.mdz` on Windows. The absolute Windows path opened MDZ Viewer 0.4.1. The `sandbox:` link opened Desktop's built-in archive preview.
 - [x] Verify a direct link with spaces in both the folder and filename. Desktop opened the correct archive when the Markdown destination was wrapped in angle brackets.
 - [x] Bundle a local link skill in MDZ Viewer Dev 0.5.0-alpha.2. Check the Windows path, size and ZIP structure before returning a direct Markdown link.
-- [ ] Test the installed skill in a fresh Desktop chat. Generate an archive, click the returned link, and confirm the viewer opens that file. Include a path with spaces.
+- [x] Ask for an existing local archive in a fresh Desktop chat. The returned link opened the requested file in MDZ Viewer.
+- [ ] Generate a new archive in a fresh chat using a path with spaces. Verify that the bundled helper runs and the viewer breadcrumb identifies the generated file.
 
 **Cloud-generated archives and ChatGPT Library**
 
