@@ -98,11 +98,25 @@ The [link helper](../dev/skills/preview-mdz/scripts/link.mjs) checks the local d
 
 The screenshots establish the user-visible result. They do not show which helper produced the link. This was an existing local archive. A Space retrieval needs its own evidence, especially because the chat already knows the local sample path.
 
+## 2026-12-22 · G — Find a Space archive by name in a fresh chat
+
+The user asked “Give me a preview link for Orbit-Notes.mdz in my ChatGPT Space.” The prompt included neither a local path nor an attachment.
+
+| Stage | Observed result |
+| --- | --- |
+| Discovery | The chat returned an “Open in Space” link for the requested filename. |
+| Retrieval | The chat reported a DNS failure while downloading the archive and requested a local path. No local preview link was produced. |
+| Click | The Space tab showed “Preview not available” and a download button, as in C. MDZ Viewer did not open. |
+
+The screenshots confirm filename discovery and the fallback destination. They do not establish the cause of the DNS failure or verify the remote bytes. Test H changes how the file is selected so we can see whether explicit selection also changes delivery.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
 - [x] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags.
 - [x] Compare the direct upload with the Library mention. Both surfaced Library references.
+- [x] Request the Space sample by name in a fresh chat. Discovery succeeded, retrieval remained blocked.
+- [ ] H — In another fresh chat, select the Space sample with `@` and ask for a preview of the attached MDZ. Record the reported transfer result and the destination of any returned link.
 - [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
