@@ -64,10 +64,23 @@ The package's `--link` output round-tripped through a Markdown parser in a direc
 
 The live Desktop profile still had both viewers at 0.4.1 during E. The absence of the alpha attachment tool in that session says nothing about Desktop support for `openai/fileParams`. Cloud environment discovery failed, so no cloud-generated link was tested.
 
+## 2026-12-22 · Live development panel and Library mention
+
+The active Windows profile listed MDZ Viewer Dev 0.5.0-alpha.1 as enabled. The chat exposed `mdz_dev_file_params` with required `file_id` and `download_url` fields. Tool discovery succeeded despite the earlier error in the isolated profile.
+
+| Check | Observed result |
+| --- | --- |
+| Local Orbit Notes development panel | “A clock in the sky” rendered. Three WebMCP tools registered and `mdz_dev_state` returned `ready: true` on `index.md`. |
+| File helpers | `filePicker: false` and `fileDownloadUrl: false`. This frame exposed neither helper at the time of the check. |
+| Library `@Orbit-Notes.mdz` mention | The verified reference supplied a filename and `library_file_id`. No host file object with `file_id` and `download_url` was available to pass to the diagnostic. |
+
+The mention did not provide a valid tool input. No diagnostic call was made and no signed URL was requested. A direct attachment may behave differently. Compare it with a mention before drawing conclusions about Desktop support for file inputs.
+
 ## Next checks
 
-- [ ] Follow the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a non-sensitive Library attachment. Record tool discovery and receipt of host-supplied metadata separately.
-- [ ] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags. Function availability alone cannot establish that selection or retrieval works.
+- [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
+- [x] Open a local `.mdzdev` sample and record the `filePicker` and `fileDownloadUrl` flags.
+- [ ] Repeat the [live test procedure](../dev/webmcp/README.md#chat-attachment-experiment-050-alpha1) with a direct upload of the byte-identical disk sample. Check whether an explicit Library attachment also differs from a mention if the client offers both.
 - [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
 - [ ] Test the [local link skill planned for 0.5.0](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat. Include a local path with spaces and verify that the breadcrumb identifies the generated archive.
 
