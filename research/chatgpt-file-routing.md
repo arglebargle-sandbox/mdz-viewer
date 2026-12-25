@@ -1,6 +1,6 @@
 # Opening MDZ files from ChatGPT
 
-**Last updated 2026-12-22 · 0.5.0 investigation**
+**Last updated 2026-12-25 · 0.5.0 routing and 0.6.0 web investigation**
 
 **For a file already on the Windows machine, use its absolute path in the chat link.** On the tested ChatGPT Desktop build, clicking that link opened MDZ Viewer in the side panel without a manual download or extraction. The same file linked with `sandbox:` opened Desktop's built-in archive preview.
 
@@ -212,7 +212,7 @@ The release package now includes [local preview instructions](../plugin/skills/p
 | Existing plugin cache | Bun 1.4.2 could not load the helper from the installed alpha.2 cache. Node 24.24.0 ran the same script against the sample. The packaged instructions include this fallback. |
 | Automated tests | Both packages passed the link checks, installer rollback tests and simulated browser suite. The production HTML differed from 0.4.1 only in the reported version. |
 | Isolated Codex CLI 0.178.0 profile | The installer upgraded 0.4.1 to 0.5.0 and installed alpha.3 alongside it. Both plugins were enabled. The app server listed both preview workflows from the isolated cache. |
-| Handler registration | Both installed servers passed direct MCP tests. The separate app-server host check returned Windows error 5 for both, including a retry with the Bun installation directory first on PATH. Live Desktop activation of these packages remains unverified. |
+| Handler registration | Both installed servers passed direct MCP tests. The separate app-server host check returned Windows error 5 for both, including a retry with the Bun installation directory first on PATH. Live tests L and M below subsequently verified the production viewer. They did not test activation of the alpha.3 attachment workflow. |
 | Generated archive | The installed production helper and the extracted package's `--link` command produced identical links to `MDZ Link Tests/First Light.mdz`. The extracted viewer rendered both pages and math in a simulated Chrome host with no external requests. |
 
 ### 2026-12-22 - L - Live production preview of First Light
@@ -233,6 +233,28 @@ The installed 0.5.0 helper independently produced the same link for the 1,823-by
 
 The matching output does not establish which command the fresh chat ran. The test covers a locally generated archive. Space retrieval and cloud-generated links remain separate cases.
 
+## Web viewer investigation
+
+### 2026-12-25 - N - Web entrypoint assessment and simulated thread launch
+
+**For Web, test opening the viewer first and selecting the archive second.** The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#platform-support) lists global and thread entrypoints on Web. File entrypoints, host file resources and WebMCP are Desktop-only. The [plugin reference](https://developers.openai.com/plugins/reference) documents optional Library selection via `window.openai.selectFiles()` and temporary URLs via `getFileDownloadUrl({ fileId })`. The negative results in the Desktop file panel do not establish which helpers a Web thread panel receives.
+
+In headless Chrome 159.0.8154.113, a simulated parent initialized the production 0.5.0 bundle and sent `ui/notifications/tool-input` with the empty arguments used by a thread launch. The panel reported a missing file and URI and made zero file reads. A test script appended to the in-memory HTML attempted a fetch to a dummy origin. Chrome blocked it under `connect-src`, which inherits `default-src 'none'`. The server also advertises an empty `connectDomains` list. As a control, supplying a Desktop file descriptor and the local `Orbit-Notes.mdz` bytes rendered “A clock in the sky”. No requests left the test page.
+
+No live ChatGPT Web picker or download was tested. Use a separate development thread tool with empty input and visible diagnostics. Verify selection, download origin, CSP and CORS before passing size-limited bytes to `src/reader.js`. Keep the production Desktop viewer offline. A successful picker would establish manual selection only.
+
+### 2026-12-25 - O - Separate development thread prototype
+
+The experimental patch used the public 0.4.0 source at `45e4f3b`. It is separate from 0.5.0 and Dev 0.5.0-alpha.3. In an isolated Codex profile, the app server discovered the existing development file handler and the new `mdz_dev_thread` tool. The latter accepted empty arguments and used a dedicated UI resource.
+
+A simulated parent in Chromium 158 exercised the computer picker and mocked Library selection with intercepted fixture responses. The reader displayed the Orbit Notes math and Inside MDZ diagrams. Tests covered missing helpers, cancellation, multiple selections, blocked origins, HTTP failure, the 24 MiB cap, fresh URLs on reload and teardown. The default build allowed no download origin. A second build allowed one test HTTPS origin. The separate WebMCP suite reported an invalid origin on both the prototype and its unchanged 0.4.0 baseline.
+
+No live ChatGPT Web tab or Library download was verified. The [0.6.0 roadmap](../ROADMAP.md#open-a-viewer-tab-in-chatgpt-web) tracks integration and live checks.
+
+### 2026-12-25 - Windows release verification
+
+The Windows 0.5.0 checkout passed the production and Dev 0.5.0-alpha.3 suites with Node.js 26.15.1, Bun 1.5.0 and Chrome 159.0.8154.113. The simulated host covered file handoff, WebMCP, rendering and navigation. The installer tests used simulated marketplace operations. These results concern the 0.5.0 codebase and do not establish live web support.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
@@ -252,6 +274,7 @@ The matching output does not establish which command the fresh chat ran. The tes
 - [x] Verify the generated First Light archive in the production side panel, including both internal links and the equation.
 - [x] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat and verify the viewer breadcrumb with spaces in both path components.
 - [ ] Verify automatic helper invocation from a fresh chat's execution record.
+- [ ] In a Web thread panel, check both Library helpers, select the known MDZ sample and verify its bytes and first page without relaying the file through our MCP server.
 
 ## Updating this record
 

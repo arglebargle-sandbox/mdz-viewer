@@ -2,12 +2,16 @@
 
 Open local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. With **MDZ Viewer 0.5.0**, you can ask for a preview link to an existing `.mdz` or to one ChatGPT saves on your computer.
 
-The viewer renders offline, blocks remote images and leaves the archive unchanged. Its only MCP tool is the `.mdz` file handler. A local helper checks archives and formats preview links without uploading or extracting files.
+The viewer renders offline, blocks remote images and leaves the archive unchanged. Opening a preview does not automatically add its contents to the chat. See the [privacy and permission policy](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/POLICY.md).
+
+[User guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/How-the-plugin-works.md) · [Download the two-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/tags/v0.5.0/docs/How-the-plugin-works.mdz) · [Architecture](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/MDZ-Viewer-Architecture.md) · [Download the seven-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/tags/v0.5.0/docs/MDZ-Viewer-Architecture.mdz)
+
+The production plugin exposes one MCP tool, the `.mdz` file handler. A local helper checks archives and formats preview links without uploading or extracting files.
 
 ## Install or update on Windows
 
 1. Install [Bun](https://bun.sh/) and the [Codex CLI](https://developers.openai.com/codex/cli/). Check that `bun --version` and `codex --version` work in PowerShell.
-2. Download the **MDZ-Viewer** ZIP from the [latest release](https://github.com/arglebargle-sandbox/mdz-viewer/releases/latest). Extract the entire ZIP into a folder you can keep. Codex uses this folder as its local marketplace.
+2. Download the versioned **MDZ-Viewer** ZIP from the [latest release](https://github.com/arglebargle-sandbox/mdz-viewer/releases/latest). Extract the entire archive into a permanent folder without `#` in its path. Codex uses this folder as its local marketplace.
 3. For an update, fully quit ChatGPT Desktop, including the tray app. Leave the previous folder in place.
 4. Open PowerShell in the new folder and run the command below. It tests the package, updates the marketplace path if needed, verifies the installed files and checks file handler registration.
 5. Restart ChatGPT Desktop and try a sample. Once the new version works, you can remove the old folder if you used a different one.
@@ -28,7 +32,7 @@ In a Desktop chat on the same computer, try either request. For an existing file
 
 Click the returned filename and choose **MDZ Viewer** if prompted. Check the folder and filename in the side panel. Keep the archive at that path for the link to keep working.
 
-**Space and attachments.** A Space link opens Desktop's own preview. Selecting a file with `@` can supply a local path or just a Library reference. The production plugin needs a local file. If Desktop supplies only a reference, save a copy locally and use its full path.
+**Space and attachments.** In our Windows tests, direct Space links opened the host’s own preview. Selecting a file with `@` can supply a local path or just a Library reference. The production plugin needs a local file. If Desktop supplies only a reference, save a copy locally and use its full path.
 
 ### Print a link from PowerShell
 
@@ -65,7 +69,7 @@ Open **Inside-MDZ.mdz** to test diagrams and navigation.
 | `> [!tip] Title` | Callout. Use `[!tip]-` to start folded or `[!tip]+` to start open. |
 | `[[Page]]` or `[[Page#Heading\|label]]` | Jump to a page or heading. Use `[[#Heading]]` within a page. |
 | `![[Page]]` or `![[Page#Section]]` | Read another page or section in place. Its links and images resolve from the original page. |
-| `[^note]` and a matching `[^note]: …` | Hover or focus for a text preview. Click to pin it and press Esc to dismiss. |
+| `[^note]` and a matching `[^note]: Note text` | Hover or focus for a text preview. Click to pin it and press Esc to dismiss. |
 | YAML between opening and closing `---` lines | Expand **Properties** to read the original text. The viewer does not interpret YAML settings. |
 | `==important==` | Highlight text, including formatted spans. |
 
@@ -91,7 +95,7 @@ Shortcuts depend on Desktop passing the key to the viewer. If typing after openi
 
 - **Archive previews aren't supported yet** or **Couldn't load this file** - A `sandbox:/C:/...` link can open Desktop's built-in archive preview or fail before the viewer loads. Ask for a direct Windows path link or [print one from PowerShell](#print-a-link-from-powershell).
 - **Module not found** - If Bun cannot load the helper from the installed plugin cache, the chat can retry with Node.js if available. You can also run `bun .\check.mjs --link` with the archive's absolute path from the extracted package.
-- **Path rejected** - Use a local drive path. The helper rejects network shares, URL fragments such as `#`, and encoded sequences such as `%20`. Use literal spaces.
+- **Path rejected** - Use an absolute drive path to a regular file. The helper rejects UNC paths, device names, relative segments, `#` and encoded sequences such as `%20`. Use literal spaces.
 - **Missing viewer** — Check `codex plugin list -m mdz-viewer-local`. This checks the local marketplace even when the global catalog lookup stalls. If installed, run `bun .\check.mjs --host` in the installation folder to retry discovery. Run `bun .\check.mjs` alone to test the plugin without installing it.
 - **Access denied during removal** — Exit the Desktop tray app and retry in a separate PowerShell window.
 - **Large archives** — Limits are 24 MiB compressed, 64 MiB uncompressed, 4,096 entries, 16 MiB per entry and 2 MiB per Markdown page. Desktop may impose lower limits.
@@ -109,4 +113,4 @@ codex plugin marketplace remove mdz-viewer-local
 
 The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` handler. Both targets share the reader. Only the development build includes WebMCP tools, diagnostics and an external source map.
 
-[Roadmap](ROADMAP.md) · [Third-party notices](plugin/THIRD_PARTY_NOTICES.txt)
+[Roadmap](ROADMAP.md) · [Wishlist](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/WISHLIST.md) · [Third-party notices](plugin/THIRD_PARTY_NOTICES.txt)

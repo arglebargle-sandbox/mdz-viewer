@@ -4,6 +4,8 @@ test-results/
 !/Inside-MDZ.mdz
 !/Orbit-Notes.mdz
 !/routing-test.mdz
+!/docs/How-the-plugin-works.mdz
+!/docs/MDZ-Viewer-Architecture.mdz
 *.log
 .env
 .env.*

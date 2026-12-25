@@ -1,6 +1,6 @@
 # MDZ Viewer Dev
 
-Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. The dev plugin opens only `.mdzdev` files. The regular viewer keeps handling `.mdz` files.
+Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. The Dev 0.5.0-alpha.3 file handler claims only `.mdzdev` links. The separate thread prototype is outside this package. The regular viewer keeps handling `.mdz` files.
 
 ## Install and try it
 
@@ -53,7 +53,7 @@ To test native input, focus the viewer and press **/**. Check search focus and t
 
 ## Desktop verification
 
-For a production check, ask a fresh Desktop chat to generate a local archive with spaces in the folder and filename. Click the returned link, compare the breadcrumb with the requested path, and follow the internal links. Test M passed this workflow with 0.5.0. To verify automatic helper invocation, inspect the command record separately. The link text alone cannot identify its producer.
+For a production check, ask a fresh Desktop chat to generate a local archive with spaces in the folder and filename. Click the returned link, compare the breadcrumb with the requested path, and follow the internal links. In test M the live 0.5.0 panel showed the correct breadcrumb, first page and diagram. The simulated Chrome host verified the internal links and equation for that archive. To verify automatic helper invocation, inspect the command record separately. The link text alone cannot identify its producer.
 
 In the Windows Desktop panel, the 0.3.0 sample registered all three tools. The live test covered both diagram renderers, renderer switching, table expansion, the packaged SVG, zoom, search highlighting, Back, Forward and Reload. Reload retained the reading position and cleared history.
 
@@ -61,7 +61,7 @@ Automated panel clicks opened search without giving the field focus. Test with a
 
 ## From a source checkout
 
-With Node.js 24, npm, Bun and Chrome installed, run `npm ci` once, then `bun run install:dev` from the repository root instead of installing an extracted ZIP. Keep `dist/dev` in place while installed. Rebuilding updates that folder. Refresh the installed plugin to pick up changes in Desktop.
+CI uses Node.js 24 for packaging. With Node.js, npm, Bun, Chrome and the Codex CLI installed, run `npm ci` once, then `bun run install:dev` from the repository root instead of installing an extracted ZIP. Keep `dist/dev` in place while installed. Rebuilding updates that folder. Refresh the installed plugin to pick up changes in Desktop.
 
 - `bun run build` rebuilds the production reader in `plugin/`. `bun run package` rebuilds and verifies the release ZIP in `dist/`.
 - `bun run build:dev` creates the unminified viewer. Use `node build.mjs --dev --minify` for a smaller bundle. The external `mdz-viewer-dev.js.map` can be attached manually to `mdz-viewer-dev.js` in a debugger.

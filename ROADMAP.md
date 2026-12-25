@@ -1,6 +1,8 @@
 # MDZ Viewer roadmap
 
-Version 0.5.0 adds local preview links for ChatGPT Desktop on Windows. Checked items record completed work and tests. Unchecked items are proposals or outstanding verification. The [viewer](README.md) should keep working offline and leave the original archive unchanged. Any action that shares content with ChatGPT should be explicit.
+Version 0.5.0 adds local preview links for ChatGPT Desktop on Windows. Checked items record completed work and tests. Unchecked items are proposals or outstanding verification.
+
+The [privacy and permission policy](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/docs/POLICY.md) separates file acquisition, rendering and sharing. Acquiring a selected remote file may require a download. The [viewer](README.md) must render offline, leave the original unchanged and share content only on explicit request.
 
 ## 0.3.0 — Reading and navigation
 
@@ -28,7 +30,7 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 **Verification.** Both builds passed the Chrome test host checks. In ChatGPT Desktop on Windows, the development build opened `Orbit-Notes.mdzdev` and registered all three WebMCP tools. Inline and display math, highlights, YAML, click-to-preview footnotes, section embeds, wiki links and table expansion worked. Searching for `centripetal` opened the folded derivation. Reload preserved the match, fold state and scroll position. Footnote hover was tested in Chrome only.
 
-**Diagram evaluation.** [Viz.js](https://viz-js.com/api/) uses Graphviz compiled to WebAssembly. [D2.js](https://d2lang.com/tour/d2js/) uses WebAssembly and a browser worker. In Chrome 159 the release viewer's content security policy blocked both a minimal WebAssembly compilation and a blob worker. We tested those prerequisites only. Both engines are deferred to keep the current policy intact.
+**Diagram evaluation.** [Viz.js](https://viz-js.com/api/) uses Graphviz compiled to WebAssembly. [D2.js](https://d2lang.com/tour/d2js/) uses WebAssembly and a browser worker. In Chrome 159 the release viewer's content security policy blocked both a minimal WebAssembly compilation and a blob worker. We tested those prerequisites only. Both engines remain deferred pending separate evaluations of WebAssembly and worker permissions with networking disabled.
 
 ## 0.4.1 - Installation and updates
 
@@ -67,7 +69,20 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 - [ ] Let ChatGPT retrieve a requested page or section from the open archive.
 - [ ] Let ChatGPT navigate the panel to a requested page, heading, or diagram.
 
-## 0.6.0 — Archive inspection and portability
+## 0.6.0 — Web viewer investigation and archive inspection
+
+### Open a viewer tab in ChatGPT Web
+
+The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#platform-support) lists thread entrypoints on Web. File-click routing and host file resources are Desktop features. The proposed web flow starts with opening a tab, then choosing an archive. Neither the 0.5.0 release nor Dev 0.5.0-alpha.3 registers a thread tab.
+
+- [x] Test an empty thread launch against 0.5.0. The file handler expects a descriptor, and its offline policy blocks downloads.
+- [x] Exercise an isolated prototype with a browser file picker and simulated [Library helpers](https://developers.openai.com/plugins/reference#file-apis). See [tests N and O](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md#web-viewer-investigation) for the build and test boundaries.
+- [ ] Integrate the prototype into a separate development resource on the current codebase. Keep the Desktop handler offline. Allow downloads only for a file the user selected.
+- [ ] Verify tab discovery and both pickers in live clients. Record versions, workspace, transport and helper availability. Test cancellation, ambiguous selection, expired URLs, redirects, size limits, CSP and CORS.
+- [ ] Check the selected `Orbit-Notes.mdz` against the sample digest. Test math, embeds, search and reload, then check diagrams and SVG with `Inside-MDZ.mdz`.
+- [ ] Evaluate hosted MCP distribution that serves the viewer without receiving archive bytes or download credentials. Decide on web release support after live testing.
+
+### Archive inspection and portability
 
 - [ ] Show the manifest, entry point, and archive metadata.
 - [ ] Browse a file tree with sizes and image thumbnails.
