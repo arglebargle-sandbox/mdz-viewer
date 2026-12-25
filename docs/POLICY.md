@@ -34,7 +34,9 @@ A hosted MCP server should distribute the application while the host and panel h
 
 ## Reviewing new permissions
 
-Production 0.5.0 has no download client. Its [HTML policy](../src/index.html) blocks outbound fetches and its [MCP resource](../plugin/server.mjs) declares no connection domains. A future picker may use network access for acquisition. Prefer a separate execution context with its own content security policy (CSP). A separate JavaScript module in the same frame shares that frame's permissions.
+Production 0.5.0 has no download client. Its [HTML policy](../src/index.html) blocks outbound fetches and its [MCP resource](../plugin/server.mjs) declares no connection domains. Dev 0.6.0-alpha.1 adds a thread tab with a separate HTML resource and content security policy (CSP). By default it has no download origin. An opt-in build can allow one reviewed HTTPS origin for a selected Library file. The picker and reader in that tab share a frame and its permissions. Only the acquisition code should contact the origin. The ordinary file handlers retain their offline policies.
+
+Before considering production support, evaluate isolating acquisition in a separate execution context. A module boundary alone cannot give the reader a stricter CSP. Continue testing that archive-authored content cannot trigger requests, including to an allowed download origin.
 
 Evaluate WebAssembly, workers and network access independently. For example, a bundled diagram engine may need a worker without needing remote assets. Test the smallest change that supports the feature.
 

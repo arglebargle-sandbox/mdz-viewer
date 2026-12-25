@@ -35,7 +35,11 @@ export function installViewer({root,name,version,checkDesktop,run,log=console.lo
     if(result.pluginId!==id || result.version!==expected) throw Error('Unexpected installed version for '+id);
     // Rollback can restore a release that predates preview links.
     const metadata=readJSON(join(path,folder,runtime[0]));
-    const files=metadata.skills?[...runtime,...previewFiles(name==='mdz-viewer-dev')]:runtime;
+    const dev=name==='mdz-viewer-dev';
+    const files=[...runtime];
+    if(metadata.skills) files.push(...previewFiles(dev));
+    // Check the files declared by the source being installed, including older rollback targets.
+    if(dev && readJSON(join(path,folder,'target.json')).thread) files.push('thread.html');
     for(const file of files) {
       if(!readFileSync(join(path,folder,file)).equals(readFileSync(join(result.installedPath,file))))
         throw Error('Installed copy differs from the package: '+file);

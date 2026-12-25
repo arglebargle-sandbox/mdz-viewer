@@ -255,6 +255,16 @@ No live ChatGPT Web tab or Library download was verified. The [0.6.0 roadmap](..
 
 The Windows 0.5.0 checkout passed the production and Dev 0.5.0-alpha.3 suites with Node.js 26.15.1, Bun 1.5.0 and Chrome 159.0.8154.113. The simulated host covered file handoff, WebMCP, rendering and navigation. The installer tests used simulated marketplace operations. These results concern the 0.5.0 codebase and do not establish live web support.
 
+### 2026-12-25 - P - Development thread integration
+
+Dev 0.6.0-alpha.1 builds on `v0.5.0`. The existing development server lists two UI resources. `mdz_dev_open` still accepts a Desktop file descriptor. `mdz_dev_thread` accepts empty arguments. The attachment diagnostic remains on its own server. The thread tab sends no archive content to either server and does not register the file panel’s WebMCP tools.
+
+On Windows, Chrome 159 exercised the local picker, both diagram engines, math, cancellation, multiple selections, missing helpers and teardown in a simulated thread. The opt-in test used an intercepted HTTPS fixture. The tab rejected an off-origin URL, a redirect and an oversized streamed response. Reload requested a new URL. An archive image aimed at the configured download origin produced a placeholder without a request. The thread and file resources have separate network policies. The picker and reader share the thread resource's permissions.
+
+The packaged build installed in an isolated Windows profile. Direct MCP checks against the installed copy passed. Codex app-server returned `Access is denied. (os error 5)` during startup for both development servers, before tool discovery. The cause remains unresolved.
+
+Actual ChatGPT Web registration, file selection and download remain unverified. See the [thread test instructions](../dev/webmcp/README.md#thread-tab).
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.

@@ -14,11 +14,12 @@ const marketplace=JSON.parse(readFileSync(join(root,'.agents/plugins/marketplace
 const source=marketplace.plugins[0];
 const dir=resolve(process.env.MDZ_TEST_PLUGIN || join(root,source.source.path));
 const readJSON=path=>JSON.parse(readFileSync(join(dir,path),'utf8'));
-const {name,tool,extension,uri}=readJSON('target.json');
+const {name,tool,extension,uri,thread}=readJSON('target.json');
 const manifest=readJSON('.codex-plugin/plugin.json');
 const development=name==='mdz-viewer-dev';
 assert.equal(source.name,name);
 assert.equal(extension,development?'.mdzdev':'.mdz');
+assert.equal(!!thread,development,'Unexpected thread configuration');
 const sample = readFileSync(join(root,'routing-test'+extension));
 const file = {name:'routing-test'+extension, resourceUri:'host-resource://fixture'};
 const rpc = (id,method,params={}) => ({jsonrpc:'2.0',id,method,params});
@@ -58,6 +59,11 @@ function checkServer() {
     rpc(7,'tools/call',{name:tool,arguments:{file:{...file,name:development?'other.mdz':'other.mdzdev'}}}),
     rpc(8,'tools/call',{name:tool,arguments:{file:{...file,name:'ordinary.zip'}}}),rpc(9,'ping')
   ];
+  if(development) messages.push(
+    rpc(10,'tools/call',{name:thread.tool,arguments:{}}),
+    rpc(11,'tools/call',{name:thread.tool,arguments:{file}}),
+    rpc(12,'resources/read',{uri:thread.uri})
+  );
   const child = spawnSync(config.command,config.args,{
     input:messages.map(m=>JSON.stringify(m)).join('\n')+'\n', cwd:resolve(dir,config.cwd),
     encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:32*1024*1024
@@ -65,7 +71,7 @@ function checkServer() {
   if (child.error) throw child.error;
   assert.equal(child.status,0,child.stderr);
   const rows=child.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
-  assert.deepEqual(rows.map(x=>x.id),[1,2,3,4,5,6,7,8,9]);
+  assert.deepEqual(rows.map(x=>x.id),messages.filter(m=>m.id).map(m=>m.id));
   assert.ok(rows[0].result.capabilities.resources);
   assert.deepEqual(rows[0].result.serverInfo,{name,version:manifest.version});
   const handler=rows[1].result.tools[0];
@@ -74,6 +80,26 @@ function checkServer() {
   assert.deepEqual(handler._meta['openai/ui'].entrypoints,[{type:'file',extensions:[extension]}]);
   assert.equal(rows[2].result.resources[0].uri,uri);
   const page=rows[3].result.contents[0];
+  assert.deepEqual(page._meta.ui.csp,{connectDomains:[],resourceDomains:[]});
+  assert.equal(rows[1].result.tools.length,development?2:1);
+  assert.equal(rows[2].result.resources.length,development?2:1);
+  if(development) {
+    const tab=rows[1].result.tools[1];
+    assert.equal(tab.name,thread.tool);
+    assert.deepEqual(tab.inputSchema,{type:'object',properties:{},additionalProperties:false});
+    assert.equal(tab._meta.ui.resourceUri,thread.uri);
+    assert.deepEqual(tab._meta.ui.visibility,['app']);
+    assert.deepEqual(tab._meta['openai/ui'].entrypoints,[{type:'thread'}]);
+    assert.equal(rows[2].result.resources[1].uri,thread.uri);
+    assert.deepEqual(rows[9].result,{content:[]});
+    assert.equal(rows[10].error.code,-32602);
+    const panel=rows[11].result.contents[0];
+    assert.equal(panel.uri,thread.uri);
+    assert.equal(panel.mimeType,page.mimeType);
+    assert.deepEqual(panel._meta.ui.csp,{connectDomains:thread.connectDomains,resourceDomains:[]});
+    assert.match(panel.text,/Open from Library/);
+    console.log('PASS  Thread discovery, empty launch, input rejection and separate UI policy');
+  }
   assert.equal(page.mimeType,'text/html;profile=mcp-app');
   assert.deepEqual(rows[4].result.structuredContent.file,file);
   assert.equal(rows[5].error.code,-32002);
@@ -135,6 +161,12 @@ async function hostCheck() {
         assert.equal(found._meta?.ui?.resourceUri,uri,'Unexpected viewer resource. Check the installed version.');
         assert.deepEqual(found._meta?.['openai/ui']?.entrypoints,[{type:'file',extensions:[extension]}],
           'Unexpected file handler. Check the installed version.');
+        if(development) {
+          const tab=Object.values(server.tools).find(t=>t.name===thread.tool);
+          assert.equal(tab?._meta?.ui?.resourceUri,thread.uri,'Missing development thread resource');
+          assert.deepEqual(tab._meta['openai/ui'].entrypoints,[{type:'thread'}]);
+          console.log('PASS  Codex app-server discovered '+thread.tool);
+        }
         console.log('PASS  Codex app-server discovered '+tool,JSON.stringify(found._meta));
         return;
       }

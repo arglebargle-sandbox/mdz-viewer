@@ -18,6 +18,17 @@ const tool = {
   annotations: {readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false},
   _meta: {ui:{resourceUri:resource.uri}, 'openai/ui':{entrypoints:[{type:'file',extensions:[target.extension]}]}}
 };
+const tools=[tool], resources=[resource];
+const thread=target.thread;
+if(thread) {
+  tools.push({
+    name:thread.tool, title:thread.title, description:'Choose an archive to read in this tab.',
+    inputSchema:{type:'object',properties:{},additionalProperties:false},
+    annotations:tool.annotations,
+    _meta:{ui:{resourceUri:thread.uri,visibility:['app']},'openai/ui':{entrypoints:[{type:'thread'}]}}
+  });
+  resources.push({uri:thread.uri,name:thread.title,mimeType:resource.mimeType});
+}
 const capabilities = {tools:{}, resources:{}};
 const versions = ['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 function fail(code, message) { throw Object.assign(new Error(message), {code}); }
@@ -28,15 +39,25 @@ function dispatch(method, p) {
       return {protocolVersion:versions.includes(p.protocolVersion) ? p.protocolVersion : versions[0],
         capabilities, serverInfo:info};
     case 'ping': return {};
-    case 'tools/list': return {tools:[tool]};
-    case 'resources/list': return {resources:[resource]};
+    case 'tools/list': return {tools};
+    case 'resources/list': return {resources};
     case 'resources/templates/list': return {resourceTemplates:[]};
-    case 'resources/read':
-      if (p.uri !== resource.uri) fail(-32002, 'Unknown UI resource');
-      return {contents:[{uri:resource.uri, mimeType:resource.mimeType, text:html,
+    case 'resources/read': {
+      const tab=thread && p.uri===thread.uri;
+      if (!tab && p.uri!==resource.uri) fail(-32002, 'Unknown UI resource');
+      const text=tab?readFileSync(new URL('./thread.html',import.meta.url),'utf8'):html;
+      const connectDomains=tab?thread.connectDomains:[];
+      return {contents:[{uri:p.uri,mimeType:resource.mimeType,text,
         _meta:{'openai/ui':{preferredDisplayMode:'fullscreen', availableDisplayModes:['fullscreen']},
-          ui:{csp:{connectDomains:[],resourceDomains:[]}}}}]};
+          ui:{csp:{connectDomains,resourceDomains:[]}}}}]};
+    }
     case 'tools/call': {
+      if (thread && p.name===thread.tool) {
+        const args=p.arguments===undefined ? {} : p.arguments;
+        if (!args || typeof args!=='object' || Array.isArray(args) || Object.keys(args).length)
+          fail(-32602,'Expected empty arguments');
+        return {content:[]};
+      }
       if (p.name !== tool.name) fail(-32602,'Unknown tool');
       const f = p.arguments?.file;
       if (typeof f?.name !== 'string' || !f.name.toLowerCase().endsWith(target.extension) ||

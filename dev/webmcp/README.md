@@ -1,6 +1,6 @@
 # MDZ Viewer Dev
 
-Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. The Dev 0.5.0-alpha.3 file handler claims only `.mdzdev` links. The separate thread prototype is outside this package. The regular viewer keeps handling `.mdz` files.
+Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. Dev 0.6.0-alpha.1 adds a manual [thread tab](#thread-tab). Its file handler still claims only `.mdzdev` links. The regular viewer keeps handling `.mdz` files.
 
 ## Install and try it
 
@@ -14,7 +14,31 @@ For your own test, copy an archive and change only the copy's extension, for exa
 
 If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
 
-## Preview links in 0.5.0-alpha.3
+## Thread tab
+
+In a host that exposes content tabs, look for **MDZ Viewer Dev · Open archive** in a thread. The development server advertises [a thread entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#thread-entrypoint) named `mdz_dev_thread`. It accepts `{}` and never asks the host for a Desktop file URI. The tab uses the same reader as the file handler. It has its own diagnostics and does not register WebMCP tools.
+
+1. Expand **DEV · Capabilities** to inspect the host, [Library helpers](https://developers.openai.com/plugins/reference#file-apis) and configured download origin. A missing helper disables **Open from Library**. Try **Open from computer** with the bundled samples. The tab accepts one `.mdz`, `.mdzdev` or `.md.zip` file up to 24 MiB and reads it locally. Reload reuses the selected local file. Reselect it to pick up changes on disk.
+2. Where both helpers exist, use **Open from Library** with `Orbit-Notes.mdz`. By default the tab requests a temporary URL but blocks the download and shows only its origin. Verify that origin before enabling it. Never copy a signed URL into logs or a build setting.
+3. To permit a download, set `MDZ_LIBRARY_ORIGIN` to one reviewed HTTPS origin without a path or trailing slash and rebuild the development plugin. Refresh the installed version and reopen the tab. The tab fetches directly, omits browser credentials, rejects redirects and obtains a new URL on Reload. Host CSP and CORS can still block the request. File handlers stay offline.
+4. Check math and search for `centripetal`. Try cancelling, then reopen and reload. Close the tab and verify a new tab has no document. Record client and workspace details and the failing step, omitting IDs and signed URLs.
+
+The optional download permission applies to the thread resource alone. Its picker and reader run in the same frame. Keep the origin unset for offline testing. Use only non-sensitive fixtures when evaluating downloads. Neither the file handlers nor the attachment diagnostic receives these permissions.
+
+The local Bun server exercises the Desktop transport. A live web test needs a connection available to that web client. No web endpoint is deployed by these build commands. For a browser-only local check, open `dist/dev/plugin-dev/thread.html` after building. For a simulated Library test in a fresh PowerShell session, use the reserved test origin below. Playwright intercepts the fixture requests. Rebuild without the setting before packaging.
+
+```powershell
+$env:MDZ_LIBRARY_ORIGIN = 'https://files.example.invalid'
+try {
+    npm run build:dev
+    node tests/thread.mjs
+} finally {
+    Remove-Item Env:MDZ_LIBRARY_ORIGIN
+    npm run build:dev
+}
+```
+
+## Preview links and attachments
 
 Keep the regular viewer installed to open `.mdz` links. The production plugin supplies local links starting with 0.5.0. The development plugin requires an explicit request for its separate attachment experiment. Upgrade older development builds to avoid competing automatic triggers.
 
@@ -37,7 +61,7 @@ The [file entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/sp
 3. Look for `fileIdPresent` and `httpsUrlPresent` both true and `bytesRead` equal to zero. The optional `mdzName` and `zipMime` flags are null when the host omits the corresponding metadata. This checks only the shape of the input. The separate `mdz-file-params` server never fetches the URL, opens a preview or returns the supplied identifiers, URL or filename.
 4. Separately, open a local `.mdzdev` sample. Expand **DEV** or read `mdz_dev_state` to see whether the frame exposes `selectFiles` and `getFileDownloadUrl`. The viewer checks for these functions without calling them.
 
-The attachment tool runs over MCP independently of the three WebMCP controls. The installer's host check verifies the viewer registration. Confirm attachment tool discovery separately in the chat.
+The attachment tool runs over MCP independently of the three WebMCP controls. The installer's host check verifies the viewer and thread registrations. Confirm attachment tool discovery separately in the chat.
 
 ## WebMCP tools
 
@@ -66,7 +90,7 @@ CI uses Node.js 24 for packaging. With Node.js, npm, Bun, Chrome and the Codex C
 - `bun run build` rebuilds the production reader in `plugin/`. `bun run package` rebuilds and verifies the release ZIP in `dist/`.
 - `bun run build:dev` creates the unminified viewer. Use `node build.mjs --dev --minify` for a smaller bundle. The external `mdz-viewer-dev.js.map` can be attached manually to `mdz-viewer-dev.js` in a debugger.
 - `bun run test` checks both builds in a simulated host. It verifies both handlers, the release file list, source maps and exclusion of development tools. It does not install plugins.
-- `bun run package:dev` produces a standalone development ZIP with the samples and source map.
+- `bun run package:dev` produces a standalone development ZIP with the file handler, thread tab, attachment diagnostic, samples and file handler source map.
 
 ## Uninstall the development plugin
 

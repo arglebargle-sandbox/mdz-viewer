@@ -20,7 +20,7 @@
     "build": "node build.mjs",
     "build:dev": "node build.mjs --dev",
     "install:dev": "node build.mjs --dev && bun dist/dev/check.mjs --install",
-    "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node tests/installer.mjs && node test.mjs && node dev/webmcp/test.mjs",
+    "test": "node build.mjs && node build.mjs --dev && node check.mjs && node dist/dev/check.mjs && node tests/isolation.mjs && node tests/installer.mjs && node tests/thread.mjs && node test.mjs && node dev/webmcp/test.mjs",
     "package": "node build.mjs && node package.mjs",
     "package:dev": "node build.mjs --dev && node package.mjs --dev",
     "sample": "node sample.mjs && node scripts/orbit-sample.mjs"

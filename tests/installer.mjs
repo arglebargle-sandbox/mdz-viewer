@@ -24,14 +24,22 @@ try {
         mkdirSync(dirname(join(plugin,file)),{recursive:true});
         writeFileSync(join(plugin,file),v);
       }
-      for(const file of ['.mcp.json','target.json','server.mjs','viewer.html']) writeFileSync(join(plugin,file),v);
+      const thread=dev && v===version?{tool:'mdz_dev_thread'}:undefined;
+      writeFileSync(join(plugin,'target.json'),JSON.stringify({version:v,thread}));
+      if(thread) writeFileSync(join(plugin,'thread.html'),v);
+      for(const file of ['.mcp.json','server.mjs','viewer.html']) writeFileSync(join(plugin,file),v);
     }
     fixture(before,'1.0.0');
     fixture(root,version);
     const corrupt=join(tmp,name+' corrupt');
     fixture(corrupt,version);
     writeFileSync(join(corrupt,folder,previewFiles(dev).find(f=>f.endsWith('link.mjs'))),'stale helper');
-    for(const mode of ['fresh','repeat','upgrade','uninstalled','running','disabled','git','shared','register','refresh','wrong-cache','wrong-helper']) {
+    const staleTab=join(tmp,name+' stale tab');
+    if(dev) {
+      fixture(staleTab,version);
+      writeFileSync(join(staleTab,folder,'thread.html'),'old page');
+    }
+    for(const mode of [...(dev?['wrong-thread']:[]),'fresh','repeat','upgrade','uninstalled','running','disabled','git','shared','register','refresh','wrong-cache','wrong-helper']) {
       let registered=mode==='fresh'?null:mode==='repeat'?root:before;
       let cached=mode==='uninstalled'?null:registered;
       const changes=[];
@@ -58,15 +66,16 @@ try {
         assert.equal(arg,id);
         if(mode==='refresh' && registered===root) throw Error('refresh failed');
         cached=registered;
-        return {pluginId:id,version:cached===root?version:'1.0.0',
-          installedPath:join(mode==='wrong-cache'?before:mode==='wrong-helper' && cached===root?corrupt:cached,folder)};
+        const stale={'wrong-cache':before,'wrong-helper':corrupt,'wrong-thread':staleTab};
+        const installed=cached===root ? stale[mode] ?? cached : cached;
+        return {pluginId:id,version:cached===root?version:'1.0.0',installedPath:join(installed,folder)};
       };
       const checkDesktop=()=>{if(mode==='running') throw Error('Desktop is running');};
       const execute=()=>installViewer({root,name,version,run,checkDesktop,log:()=>{}});
       if(['running','disabled','git','shared'].includes(mode)) {
         assert.throws(execute,/running|disabled|safely update/);
         assert.deepEqual(changes,[]);
-      } else if(['register','refresh','wrong-cache','wrong-helper'].includes(mode)) {
+      } else if(['register','refresh','wrong-cache','wrong-helper','wrong-thread'].includes(mode)) {
         assert.throws(execute,/Restored the previous marketplace/);
         assert.equal(registered,before);
         assert.equal(cached,before);

@@ -111,6 +111,6 @@ codex plugin marketplace remove mdz-viewer-local
 
 ## Development
 
-The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` handler. Both targets share the reader. Only the development build includes WebMCP tools, diagnostics and an external source map.
+The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` file handler. Dev 0.6.0-alpha.1 also includes a [thread tab](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#thread-tab) for manually selecting an archive. The tab shares the reader, keeps Library downloads disabled by default and does not register WebMCP tools. The published 0.5.0 installation above is unchanged.
 
 [Roadmap](ROADMAP.md) · [Wishlist](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/WISHLIST.md) · [Third-party notices](plugin/THIRD_PARTY_NOTICES.txt)

@@ -4,10 +4,16 @@ import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {targetFor,verifyRelease} from '../scripts/targets.mjs';
 import {packageFiles} from '../scripts/package-files.mjs';
+import {libraryDomains} from '../scripts/development.mjs';
 import {checkFileParams} from './file-params.mjs';
 import {checkPreviewLinks} from './preview-links.mjs';
 
 const release=targetFor(false), dev=targetFor(true);
+assert.deepEqual(libraryDomains(),[]);
+assert.deepEqual(libraryDomains('https://files.example.invalid'),['https://files.example.invalid']);
+for(const origin of ['http://example.org','https://*.example.org','https://user@example.org',
+  'https://example.org/','https://example.org/file','https://example.org?token=test','https://example.org https://example.net'])
+  assert.throws(()=>libraryDomains(origin),/exact HTTPS origin/);
 for(const key of ['name','tool','uri','marketplace','extension']) assert.notEqual(release[key],dev[key]);
 for(const marker of ['mdz_dev_state','mdz-diagnostics','document.modelContext.registerTool','sourceMappingURL=','.mdzdev'])
   assert.throws(()=>verifyRelease(marker,[]),/Development instrumentation/);
@@ -40,6 +46,18 @@ for(const target of [release,dev]) {
   const html=files[dir+'viewer.html'].toString();
   assert.equal((html.match(/src:url\(data:font\/woff2;base64,/g)||[]).length,20);
   assert.match(files[dir+'THIRD_PARTY_NOTICES.txt'].toString(),/katex 0\.19\.1 \(MIT\)/);
+  // The dev file handler reports helper presence but must never invoke the picker.
+  assert.doesNotMatch(html,/Open from Library|(?:getFileDownloadUrl|selectFiles)\s*\(|connect-src/);
+  assert.equal(html.includes('getFileDownloadUrl'),target.dev);
+  assert.equal(json(dir+'target.json').thread?.tool,target.dev?'mdz_dev_thread':undefined);
+  if(target.dev) {
+    const thread=files[dir+'thread.html'].toString();
+    assert.match(thread,/getFileDownloadUrl/);
+    assert.doesNotMatch(thread,/mdz_dev_search|host-resource:|resources\/read/);
+    const [origin]=json(dir+'target.json').thread.connectDomains;
+    assert.equal(thread.includes('connect-src '),!!origin);
+    if(origin) assert.ok(thread.includes('connect-src '+origin+';'));
+  }
   assert.equal(html.includes('mdz_dev_search'),target.dev);
   assert.equal(html.includes('mdz-diagnostics'),target.dev);
   assert.equal(html.includes('sourceURL=mdz-viewer-dev.js'),target.dev);

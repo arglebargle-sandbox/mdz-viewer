@@ -73,11 +73,11 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ### Open a viewer tab in ChatGPT Web
 
-The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#platform-support) lists thread entrypoints on Web. File-click routing and host file resources are Desktop features. The proposed web flow starts with opening a tab, then choosing an archive. Neither the 0.5.0 release nor Dev 0.5.0-alpha.3 registers a thread tab.
+The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#platform-support) lists thread entrypoints on Web. File-click routing and host file resources are Desktop features. The proposed web flow starts with opening a tab, then choosing an archive. Dev 0.6.0-alpha.1 includes a manual thread tab. Production 0.5.0 and Dev 0.5.0-alpha.3 remain file-only for viewer entrypoints.
 
 - [x] Test an empty thread launch against 0.5.0. The file handler expects a descriptor, and its offline policy blocks downloads.
 - [x] Exercise an isolated prototype with a browser file picker and simulated [Library helpers](https://developers.openai.com/plugins/reference#file-apis). See [tests N and O](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md#web-viewer-investigation) for the build and test boundaries.
-- [ ] Integrate the prototype into a separate development resource on the current codebase. Keep the Desktop handler offline. Allow downloads only for a file the user selected.
+- [x] Integrate `mdz_dev_thread` as a separate development resource on the 0.5.0 codebase. The Desktop file handler stays offline. Library downloads require a user selection and a build configured for one HTTPS origin.
 - [ ] Verify tab discovery and both pickers in live clients. Record versions, workspace, transport and helper availability. Test cancellation, ambiguous selection, expired URLs, redirects, size limits, CSP and CORS.
 - [ ] Check the selected `Orbit-Notes.mdz` against the sample digest. Test math, embeds, search and reload, then check diagrams and SVG with `Inside-MDZ.mdz`.
 - [ ] Evaluate hosted MCP distribution that serves the viewer without receiving archive bytes or download credentials. Decide on web release support after live testing.
