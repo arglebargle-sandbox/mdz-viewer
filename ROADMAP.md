@@ -49,12 +49,12 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ### Space and remote attachments
 
-**Experimental.** On the tested Desktop build, direct Space links and `sandbox:` links opened built-in previews. A Space mention can supply an existing local file or only a Library reference. The production viewer can use the local file. The [research log](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md) records the individual tests and Windows transfer failures.
+A Space mention can supply an existing local file or just a Library reference. The regular 0.5.0 viewer also appears in the chat preview menu. See [Desktop attachment routing](#desktop-attachment-routing) for the 0.6.0 guidance and [routing tests](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/research/chatgpt-file-routing.md) for the evidence.
 
 - [x] Keep the attachment diagnostic and transfer experiment in the development package. Test metadata handling, destination checks and hash verification with simulated inputs.
 - [x] Check the live panel for file selection and download APIs. Neither was exposed in the tested frame.
 - [ ] Repeat the Space mention in a fresh chat with the same original item. Compare the supplied reference before attempting a download.
-- [ ] Verify retrieval, identity and preview of a remote archive when the host supports the transfer.
+- [x] Verify a Library transfer by identity, version and digest (X). Desktop later rendered Orbit Notes from its own temporary preview path (Y).
 - [ ] Click a genuinely cloud-generated `.mdz` link and record which preview opens. The generated archives tested so far were local.
 - [ ] If Desktop supplies a native file input, test the handoff in the development plugin while preserving offline local viewing.
 
@@ -71,6 +71,17 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ## 0.6.0 — Web viewer investigation and archive inspection
 
+### Desktop attachment routing
+
+**All four Desktop sources have a preview route.** Local files and locally generated archives can open directly through a Windows path. Local `sandbox:` links and chat attachments can open through the chat preview menu. For a Space file, attach it with `@` first. The agent can guide the user through this menu without retrieving the archive.
+
+On Windows Desktop 26.1218.51550, click the filename in chat. Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**. The main **Open** button and download icon have different actions.
+
+- [x] Confirm manual viewer selection from a local `sandbox:` link (AB). Keep direct Windows links for one-click access. Cloud-generated links remain unverified.
+- [x] Verify that Desktop can open a temporary copy in the regular viewer (Y). Space's own preview offered no viewer for either File or ZIP items (Z).
+- [x] Confirm the menu remains available for an `@` attachment after the agent's reader fails (AA). Recommend that menu in both preview workflows before asking for a Windows path.
+- [ ] Verify the revised guidance in a fresh chat with a failed attachment read. Record whether the chosen attachment renders and whether the agent can read it separately.
+
 ### Protect packaged builds
 
 - [x] Set the regular viewer and Dev build to `0.6.0-alpha.1`. Check the regular package version against the lockfile and plugin manifest.
@@ -84,7 +95,8 @@ The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/sp
 - [x] Test an empty thread launch against 0.5.0. The file handler expects a descriptor, and its offline policy blocks downloads.
 - [x] Exercise an isolated prototype with a browser file picker and simulated [Library helpers](https://developers.openai.com/plugins/reference#file-apis). See [tests N and O](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md#web-viewer-investigation) for the build and test boundaries.
 - [x] Integrate `mdz_dev_thread` as a separate development resource on the 0.5.0 codebase. The Desktop file handler stays offline. Library downloads require a user selection and a build configured for one HTTPS origin.
-- [ ] Verify tab discovery and both pickers in live clients. Record versions, workspace, transport and helper availability. Test cancellation, ambiguous selection, expired URLs, redirects, size limits, CSP and CORS.
+- [x] Find the Dev tab in fresh Windows Desktop chats in both modes. Verify local selection, search, reload, diagrams and SVG in Codex. Both modes lacked the two Library helpers (Q–W).
+- [ ] Verify tab discovery and both pickers in live ChatGPT Web. Record versions, workspace, transport and helper availability. Test cancellation, ambiguous selection, expired URLs, redirects, size limits, CSP and CORS.
 - [ ] Check the selected `Orbit-Notes.mdz` against the sample digest. Test math, embeds, search and reload, then check diagrams and SVG with `Inside-MDZ.mdz`.
 - [ ] Evaluate hosted MCP distribution that serves the viewer without receiving archive bytes or download credentials. Decide on web release support after live testing.
 

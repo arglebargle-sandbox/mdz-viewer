@@ -1,18 +1,25 @@
 # Opening MDZ files from ChatGPT
 
-**Last updated 2026-12-25 · 0.5.0 routing and 0.6.0 web investigation**
+**Last updated 2026-12-25 · 0.5.0 file routing and 0.6.0 thread investigation**
 
-**For a file already on the Windows machine, use its absolute path in the chat link.** On the tested ChatGPT Desktop build, clicking that link opened MDZ Viewer in the side panel without a manual download or extraction. The same file linked with `sandbox:` opened Desktop's built-in archive preview.
+**All four Windows Desktop sources have a route to MDZ Viewer.** Use a direct Windows path for one-click access to existing files and locally generated archives. For local `sandbox:` links and chat attachments, the built-in preview can hand off to the viewer (AB, AA). A file in Space can enter this same flow through a chat attachment. These tests cover Windows Desktop. A cloud-generated link still needs a separate test.
+
+If the Dev 0.6.0-alpha.1 tile is missing, check New tab in a fresh Desktop conversation before changing the installation. It appeared in fresh Codex and ChatGPT conversations (R) after being absent in the existing Codex conversation (Q). On Desktop build 26.1218.51550, both modes lacked the Library helpers (S). Open from computer loaded the local sample in Codex mode (T). The viewer reload button preserved the selected match and reading position (U). Switching archives returned the reader to the top of the new document (V).
+
+**For a Space file, attach it with `@` and click its filename in chat.** If Desktop shows the built-in archive preview, use the menu even if the agent cannot retrieve the file. Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**. Space's own preview lacks this option in the tested build (Y–AA).
+
+The agent needs separate access to inspect the contents. An authorized workspace transfer succeeded in X. The Dev thread tab's **Open from Library** button still requires both optional host helpers (S).
 
 ## Results at 0.5.0
 
 | Starting point | Observed behavior | Evidence |
 | --- | --- | --- |
-| Existing local file or archive generated on this PC | An absolute Windows link opened MDZ Viewer, including paths with spaces. | A, D, E, F, L, M |
-| Same local file linked with `sandbox:` | Desktop showed its built-in archive preview. | B, D, J |
-| Direct Space link | Space showed “Preview not available”. | C, G, J |
-| Space item selected with `@` | One chat supplied an existing workspace path. A fresh chat with a different item supplied only a Library reference. | J, K |
-| Remote-only archive | No verified transfer into the Windows workspace. Directory setup and DNS failed at different stages in different tests. | G–K |
+| Existing file on this PC | A direct Windows link opened MDZ Viewer, including paths with spaces. | A, E, F |
+| Archive generated on this PC | A direct path opened the viewer. A local `sandbox:` link opened the built-in preview. A separate sample confirmed manual selection from that preview. | B, D, J, L, M, AB |
+| File attached in chat | Clicking an attachment exposed MDZ Viewer in the preview menu even after the agent's reader failed. | AA |
+| File stored in Space | Attach with `@` and use the chat route. Neither the Space file menu nor its preview offered the viewer for the two files tested. | C, G, J, K, Z, AA |
+
+**Separate transfer check.** The agent verified a Library copy in X. In Y, selecting MDZ Viewer from a chat file link rendered a Desktop-managed temporary copy. The agent does not need to complete this transfer for the chat to offer the viewer (AA).
 
 In M, the fresh chat returned a working link without instructions about the plugin or link syntax. We reproduced the link with the installed helper, but the command used in that chat remains unknown. The entries below preserve observations from each build. See [Next checks](#next-checks) for outstanding tests.
 
@@ -265,6 +272,74 @@ The packaged build installed in an isolated Windows profile. Direct MCP checks a
 
 Actual ChatGPT Web registration, file selection and download remain unverified. See the [thread test instructions](../dev/webmcp/README.md#thread-tab).
 
+### 2026-12-25 - Q - Windows host discovery and Desktop launcher
+
+In Windows PowerShell outside the agent sandbox, the user ran `bun .\check.mjs --host` from the extracted Dev 0.6.0-alpha.1 package. Direct checks passed for an empty thread launch, rejected arguments, separate resource policies and the bundled file fixture. The Codex app-server also reported both `mdz_dev_thread` and `mdz_dev_open` with the expected resource URIs and entrypoint metadata. The startup failure in P did not recur in this profile.
+
+In ChatGPT Desktop on Windows, the Codex mode screenshots showed only Side chat, Page and Slides under **New tab → Open → …** and **Customize**. The Desktop build number was not captured in this test. No archive was selected through the thread tab. Its launch and Library helpers remain unverified.
+
+A separate Codex CLI 0.180.0 test replayed the Dev server's discovery responses over local HTTP in a temporary profile. The app-server listed both tools with the original app-only thread visibility and with that field omitted. This comparison did not exercise Desktop's launcher. The cause of the missing entry remains unknown.
+
+### 2026-12-25 - R - Fresh Desktop conversations
+
+On Windows, the user found MDZ Viewer Dev 0.6.0-alpha.1 in fresh Codex and ChatGPT conversations. The exact ChatGPT mode and Desktop build were unconfirmed. Screenshots show the Open archive tile and an empty reader tab with the prompt to choose an archive. This verifies a live Desktop launch without a file. The cause of the difference from Q is unknown.
+
+Open from computer appeared enabled and Open from Library appeared disabled. In this build the idle Library button requires both `selectFiles` and `getFileDownloadUrl`. The download origin is checked later. The capabilities row was collapsed, so the screenshots do not identify which helper was missing. No archive selection or Web launch was demonstrated.
+
+### 2026-12-25 - S - Desktop thread capabilities in both modes
+
+The user expanded DEV capabilities in fresh Windows Desktop thread tabs, in ChatGPT mode (full view) and Codex mode (side panel). Both screenshots showed Dev 0.6.0-alpha.1 and host `chatgpt 26.1218.51550`. Each reported `selectFiles missing`, `getFileDownloadUrl missing` and an unconfigured download origin.
+
+Both tabs showed Open from computer enabled and Open from Library disabled. The [thread code](../dev/thread.js) requires both functions to enable Library selection. Configuring a download origin alone cannot enable the picker. No archive was selected or downloaded in this test. ChatGPT Web remains untested.
+
+### 2026-12-25 - T - Local archive in the Codex thread tab
+
+In Codex mode on Windows Desktop build 26.1218.51550, the user tested Open from computer in Dev 0.6.0-alpha.1 with the bundled Orbit-Notes.mdzdev sample. The full-view screenshot shows index.md open at "A clock in the sky", with inline math, the typeset orbital period equation, highlighting, a callout and the embedded "What counts as radius" section. The derivation is collapsed. Search and reload remain to be checked in the live tab.
+
+### 2026-12-25 - U - Search and reload in the live Codex thread tab
+
+Continuing T with Orbit-Notes.mdzdev in MDZ Viewer Dev 0.6.0-alpha.1 on Windows Desktop 26.1218.51550, the user searched for "centripetal". The search panel showed one result in index.md under "A clock in the sky". Selecting it opened "Show the derivation" and highlighted the word. The user confirmed that the expanded section, highlight and reading position all survived the viewer's Reload action. Reopening the tab or restarting Desktop remains untested.
+
+### 2026-12-25 - V - Switching archives in the live Codex thread tab
+
+After test U, the user opened Inside-MDZ.mdzdev in the Dev 0.6.0-alpha.1 thread tab on Windows Desktop 26.1218.51550. The screenshot shows the top of "Inside an MDZ archive" with both history arrows dimmed. The Pele flowchart rendered. Follow-up screenshots confirm that Auto mode used the Mermaid.js fallback to render the ZenUML sequence with Viewer, Desktop and Archive. Reopening search showed an empty field with the "Search all pages" placeholder. The previous query "centripetal" had cleared.
+
+### 2026-12-25 - W - Cross-page search and embedded SVG
+
+Continuing V in the Codex thread tab on Windows Desktop 26.1218.51550, the user searched with a prefix of "illustration" in Inside-MDZ.mdzdev. The screenshot shows the Archive contents page (notes/contents.md), the rendered archive map SVG and a highlight confined to the typed prefix. The user confirmed using a shortened query and verified that the viewer's Back arrow returned to "The file handoff" on index.md at the previous reading position.
+
+In a separate standalone Chrome 159 test with the installed Dev 0.6.0-alpha.1 thread HTML and sample, the second result for both "illustration" and "illustr" opened notes/contents.md, rendered the SVG and highlighted exactly the query. Back restored index.md at the original scroll offset in both runs.
+
+### 2026-12-25 - X - Library to Windows transfer
+
+In the Windows Codex workspace, Library search found one exact Orbit-Notes.mdz match (1,326 bytes). The test used the returned Library item and backing file together. The installed Python 3.14.11 executable and UTF-8 input without a byte order mark avoided the earlier launcher and shell errors. The local downloader could build the request but reported that transfer preparation was unavailable. The chat's Library connector accepted that request for a fresh directory. The supplied transfer helper completed the download with the expected SHA-256 from the [fixture list](../scripts/fixtures.mjs).
+
+The retrieved file matched the published sample digest. Its saved Library identity and version matched the receipt. The Windows link helper validated containment and the archive, then produced a local preview link. No transfer credentials went to the plugin.
+
+In Chrome 159, the installed Dev 0.6.0-alpha.1 thread reader opened the retrieved copy through its local picker. The installed 0.5.0 reader also opened it through a simulated Desktop file handoff. Math, embedded content, search and reload passed without external requests. This was a real Library transfer followed by browser tests. It did not exercise a native [Library picker](https://developers.openai.com/plugins/reference#file-apis), an attachment handoff or a live Desktop click.
+
+## Windows Desktop preview menus
+
+The following checks used Windows Desktop 26.1218.51550 with the regular MDZ Viewer 0.5.0 file handler. The Dev thread picker was separate.
+
+### 2026-12-25 - Y - Manual selection from a chat file link
+
+Clicking the link returned after X showed “Archive previews aren't supported yet”. The user opened **▾** beside **Open** and chose **MDZ Viewer** under **Open in ChatGPT**. The user also identified **⋯** as an alternative menu control beside **Open**. The main button showed VS Code. The download icon was a separate control.
+
+The viewer displayed “A clock in the sky” on `index.md`, with math and the embedded note. The breadcrumb ended in `Temp/codex-file-preview-…/Orbit-Notes.mdz`. Desktop used a temporary copy. This did not confirm a direct open from X's transfer directory. The temporary copy was not independently hashed.
+
+### 2026-12-25 - Z - Direct Space preview
+
+Space listed `VS-Code-Status-Bar-Meters.mdz` as ZIP and `MDZ-Viewer-Architecture.mdz` as File. The user reported identical behavior for both. Space showed “Preview not available” with download and attachment guidance. Neither the file list's **⋯** menu nor the Space preview exposed MDZ Viewer. This comparison covers only these two items.
+
+### 2026-12-25 - AA - Space attachments after a failed agent read
+
+In a fresh chat, the user attached both Z files via `@`. The agent resolved both references but reported that it could not reserve a fresh workspace directory. Clicking the VS Code archive in the message still exposed **MDZ Viewer** under **Open in ChatGPT** in the **▾** menu beside **Open**. The screenshot confirms menu availability. Y separately confirms rendering for Orbit Notes. Neither outcome grants the agent access to the archive.
+
+### 2026-12-25 - AB - Manual selection from a local sandbox link
+
+The chat linked the [repository sample](../Orbit-Notes.mdz) using `sandbox:/C:/…/Orbit-Notes.mdz`. Its 1,326 bytes and SHA-256 matched the fixture in B and D. The user confirmed that the **▾** beside **Open** in the built-in preview led to **MDZ Viewer**. This verifies manual selection for a local Windows file. Automatic routing and cloud-generated files remain separate questions.
+
 ## Next checks
 
 - [x] Verify live tool discovery and inspect the metadata supplied by a Library mention.
@@ -278,12 +353,25 @@ Actual ChatGPT Web registration, file selection and download remain unverified. 
 - [x] Repeat the Space mention in a fresh Desktop chat. K received a Library reference without a local path.
 - [x] Isolate K's first failure. PowerShell rejected the reader command before Python started.
 - [ ] Select the original `Orbit-Notes.mdz` via `@` in a fresh Desktop chat. Record the supplied reference before any download and compare it with J.
-- [ ] In a workspace with working Library transfers, verify the retrieved archive against the sample hash and test a direct link to that local copy.
-- [ ] Repeat B with a genuinely cloud-generated MDZ and record the preview that opens.
+- [x] Retrieve the Library archive, verify its identity, version and SHA-256 and test both readers with that copy (X).
+- [x] Click the link after X and record the actual path. The built-in preview offered MDZ Viewer, which rendered a temporary copy (Y).
+- [x] Compare the Space file list and preview with the chat attachment menu after retrieval fails (Z, AA).
+- [ ] Check both revised preview instructions in fresh chats. Verify the menu guidance on retrieval failure and record which attached archives render.
+- [x] Check the **Open** dropdown for a local `sandbox:` link (AB).
+- [ ] Repeat B with a genuinely cloud-generated MDZ and record the initial preview and available viewer actions.
 - [x] Confirm a plain-language request in a fresh Desktop chat opens the existing local sample.
 - [x] Verify the generated First Light archive in the production side panel, including both internal links and the equation.
 - [x] Test [generating a new archive](../ROADMAP.md#open-archives-from-chat) in a fresh Desktop chat and verify the viewer breadcrumb with spaces in both path components.
 - [ ] Verify automatic helper invocation from a fresh chat's execution record.
+- [x] Confirm both Dev 0.6.0-alpha.1 entrypoints in the Windows user's Codex app-server and inspect the Codex mode launcher (Q).
+- [x] Check the launcher in fresh Codex and ChatGPT conversations and confirm a live Desktop launch (R).
+- [x] Compare host, version and Library helper flags in fresh ChatGPT and Codex thread tabs. Both helpers were missing in each mode (S).
+- [x] Load Orbit-Notes.mdzdev through Open from computer in a live Codex thread tab and check math and the embedded note (T).
+- [x] Verify expansion, highlighting and reading position after viewer reload in the live Codex thread tab (U).
+- [x] Switch to Inside-MDZ.mdzdev and check the initial scroll position, disabled history controls and Pele flowchart (V).
+- [x] Verify the Mermaid.js sequence diagram and an empty search field after switching archives (V).
+- [x] Check the embedded SVG and highlighted prefix on notes/contents.md after cross-page search (W).
+- [x] Verify that Back in the live Desktop viewer restored the reading position on index.md at "The file handoff" (W).
 - [ ] In a Web thread panel, check both Library helpers, select the known MDZ sample and verify its bytes and first page without relaying the file through our MCP server.
 
 ## Updating this record

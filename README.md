@@ -1,10 +1,19 @@
 # MDZ Viewer
 
-Open local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. With the published **MDZ Viewer 0.5.0**, you can ask for a preview link to an existing `.mdz` or to one ChatGPT saves on your computer.
+Open [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. The regular **MDZ Viewer 0.5.0** supports all four routes below on the tested Desktop build.
+
+| Where the archive starts | How to open it |
+| --- | --- |
+| Existing file on this PC | Click a [direct Windows link](#open-a-local-archive) to open the viewer in one step. |
+| File ChatGPT generated on this PC | Use the direct link if available. For a local `sandbox:` link, click the filename and use the [chat preview menu](#open-a-chat-attachment-or-space-file). |
+| Attachment in a chat | Click the attached filename and use the chat preview menu. |
+| Space (Library) | Attach the file in chat with `@`, then follow the attachment steps. |
+
+**Chat preview menu** — Click **⋯** or **▾** beside **Open**, then choose **MDZ Viewer** under **Open in ChatGPT**. Files generated in the cloud still need separate testing.
 
 The viewer renders offline, blocks remote images and leaves the archive unchanged. Opening a preview does not automatically add its contents to the chat. See the [privacy and permission policy](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/POLICY.md).
 
-[User guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/How-the-plugin-works.md) · [Download the two-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/tags/v0.5.0/docs/How-the-plugin-works.mdz) · [Architecture](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/MDZ-Viewer-Architecture.md) · [Download the seven-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/tags/v0.5.0/docs/MDZ-Viewer-Architecture.mdz)
+[User guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/docs/How-the-plugin-works.md) · [Download the two-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/heads/feature/0.6.0-dev-thread/docs/How-the-plugin-works.mdz) · [Architecture](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/docs/MDZ-Viewer-Architecture.md) · [Download the seven-page MDZ guide](https://github.com/arglebargle-sandbox/mdz-viewer/raw/refs/heads/feature/0.6.0-dev-thread/docs/MDZ-Viewer-Architecture.mdz)
 
 The production plugin exposes one MCP tool, the `.mdz` file handler. A local helper checks archives and formats preview links without uploading or extracting files.
 
@@ -32,8 +41,6 @@ In a Desktop chat on the same computer, try either request. For an existing file
 
 Click the returned filename and choose **MDZ Viewer** if prompted. Check the folder and filename in the side panel. Keep the archive at that path for the link to keep working.
 
-**Space and attachments.** In our Windows tests, direct Space links opened the host’s own preview. Selecting a file with `@` can supply a local path or just a Library reference. The production plugin needs a local file. If Desktop supplies only a reference, save a copy locally and use its full path.
-
 ### Print a link from PowerShell
 
 Run either command in the extracted folder. The first prints both sample links. The second checks one archive and prints its link. Paste the Markdown into a local chat and ask ChatGPT to return it unchanged as a clickable link.
@@ -50,6 +57,18 @@ The helper checks the extension, file size and ZIP boundaries. The viewer checks
 ```
 
 Windows file associations are unchanged. To read an MDZip archive named `.md.zip`, make a copy ending in `.mdz`.
+
+## Open a chat attachment or Space file
+
+1. If the archive is in Space (Library), use `@` in a Desktop chat to attach the file. Skip this step for a file already linked or attached in chat.
+2. Click the filename **in the chat**. If MDZ Viewer opens, you're done.
+3. Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**.
+
+**Use the menu beside Open.** The main **Open** button can launch an external app such as VS Code. The separate download icon saves a copy. You can use the menu even when Desktop says **Archive previews aren't supported yet**.
+
+Desktop can create a temporary copy for the viewer even when the agent cannot read the attachment. You can try the menu without asking the agent to download the file. The agent needs separate access to inspect its contents.
+
+On Windows Desktop 26.1218.51550, Space's file menu and **Preview not available** screen lacked the viewer option. If **MDZ Viewer** is also missing from the chat preview menu, choose **Download file** in Space and [open the saved copy](#open-a-local-archive).
 
 ## Try the samples
 
@@ -93,7 +112,7 @@ Shortcuts depend on Desktop passing the key to the viewer. If typing after openi
 
 ## Troubleshooting
 
-- **Archive previews aren't supported yet** or **Couldn't load this file** - A `sandbox:/C:/...` link can open Desktop's built-in archive preview or fail before the viewer loads. Ask for a direct Windows path link or [print one from PowerShell](#print-a-link-from-powershell).
+- **Archive previews aren't supported yet** or **Couldn't load this file** - Try [the ⋯ or ▾ menu beside Open in the chat preview](#open-a-chat-attachment-or-space-file). For an existing local file, ask for a direct Windows path link or [print one from PowerShell](#print-a-link-from-powershell).
 - **Module not found** - If Bun cannot load the helper from the installed plugin cache, the chat can retry with Node.js if available. You can also run `bun .\check.mjs --link` with the archive's absolute path from the extracted package.
 - **Path rejected** - Use an absolute drive path to a regular file. The helper rejects UNC paths, device names, relative segments, `#` and encoded sequences such as `%20`. Use literal spaces.
 - **Missing viewer** — Check `codex plugin list -m mdz-viewer-local`. This checks the local marketplace even when the global catalog lookup stalls. If installed, run `bun .\check.mjs --host` in the installation folder to retry discovery. Run `bun .\check.mjs` alone to test the plugin without installing it.

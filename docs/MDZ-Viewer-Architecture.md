@@ -8,16 +8,20 @@ Developer guide  ·  MDZ Viewer 0.5.0
 
 When the user clicks a direct Windows path, Desktop can select `mdz_open` and supply an opaque `file.resourceUri`. The iframe sends that reference back to Desktop to request the bytes. The Model Context Protocol (MCP) server supplies the viewer app and echoes the file descriptor. It has no Space download client.
 
-In the Windows trials, a `sandbox:` link opened Desktop’s built-in archive preview. A Space link opened Space’s own preview. Neither reached the viewer. **The same generated file opened successfully through its absolute Windows path.** Having the bytes on disk solves only half the problem. The chat link must also point to that local copy.
+On Windows Desktop 26.1218.51550, the built-in chat preview offered a second route to the registered handler. Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**. In the Orbit Notes test, Desktop opened a temporary copy and the viewer rendered the first page. The agent’s workspace copy and Desktop’s temporary file had different paths.
 
 ## From a chat reply to a rendered page
 
-For `Lunar Eclipse.mdz`, ChatGPT can save the archive directly on the user’s PC and return a local preview link. A file that exists only in Space needs a local copy first. If the host already supplies a verified local path for the selected attachment, reuse it. A Library ID or a matching filename alone cannot establish that path.
+For `Lunar Eclipse.mdz`, ChatGPT can save the archive directly on the user’s PC and return a local preview link. For an archive stored in Space, attach it using `@` and open its filename in chat. The Space preview itself lacked the viewer menu in our tests. If the host already supplies a verified local path for the selected attachment, reuse it. A Library ID or a matching filename alone cannot establish that path.
 
 ```mermaid
 flowchart TD
     A["Local preview helper"] -->|"Windows link"| B["Chat"]
-    B -->|"User clicks"| D["Desktop"]
+    B -->|"Direct Windows link"| D["Desktop"]
+    A2["Space file"] -->|"Attach with @"| C2["Chat attachment"]
+    C2 --> H["Chat preview"]
+    L["Local sandbox link"] --> H
+    H -->|"Choose MDZ Viewer beside Open"| D
     S["Bun MCP server"] -->|"Handler and UI"| D
     D -->|"Selected file reference"| V["Viewer iframe"]
     V -->|"Read this reference"| D
@@ -92,9 +96,13 @@ The output is one Markdown link. The angle brackets preserve spaces in the desti
 
 ### A useful control experiment
 
-The Windows tests used the same generated `Orbit-Notes.mdz` file for B and D. B used a `sandbox:` link and reached Desktop’s unsupported archive view. D used the absolute drive path and opened MDZ Viewer. C, a separate Space link, showed “Preview not available.” Paths with spaces worked in E and in the eclipse test M.
+Tests B and D used the same locally generated `Orbit-Notes.mdz`. The `sandbox:` link opened Desktop’s built-in archive preview. The direct Windows path opened MDZ Viewer, as it did for existing local archives and the eclipse notebook in M.
 
-**Change the link first if Desktop never enters the app.** A remote reference alone supplies no local path. Never substitute an unrelated file with the same name.
+Test AB followed a local `sandbox:` link to the repository sample and confirmed manual selection through **▾** beside **Open**. A `sandbox:` prefix alone does not establish where a file was generated. Cloud-generated links remain unverified.
+
+Tests C and Z found no viewer option in Space. Attaching a Space file with `@` makes it available through the chat attachment route. Desktop can manage a temporary copy for display (Y) independently of an agent-assisted transfer (X).
+
+**Check the chat preview menu even when the agent cannot read the attachment.** In test AA, the agent failed to reserve a workspace directory. The chat still offered MDZ Viewer. A remote reference alone supplies no local path. Never substitute an unrelated file with the same name.
 
 **Source** · `plugin/.mcp.json`, `plugin/server.mjs`, `plugin/target.json`, `tests/preview-links.mjs` and the [OpenAI file extension entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#file-extension-entrypoint).
 
@@ -360,7 +368,8 @@ The installer uses `bun .\check.mjs --install`. Fully quit Desktop, including it
 
 | Symptom | Check first |
 | --- | --- |
-| Built-in archive message or Space preview | Compare the clicked target with a direct drive link to the verified local file. |
+| Built-in archive message in chat | Check **⋯** or **▾** beside **Open** for **MDZ Viewer** under **Open in ChatGPT**. |
+| Space preview | Attach the file in chat with `@` and click its filename there. If needed, try a direct drive link to a verified local copy. |
 | No handler in Desktop | Run `--host`. Check `mcpServerStatus/list` for the tool, extension and UI URI together. |
 | Server error `-32602` | Inspect the tool name, extension and nonempty file URI. |
 | Server error `-32002` | Check for a stale UI URI or an archive read incorrectly sent to the UI server. |

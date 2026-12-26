@@ -2,15 +2,23 @@
 
 MDZ Viewer 0.5.0  ·  Windows
 
-**To open an `.mdz` file beside your chat, you need a copy on the Windows PC running ChatGPT Desktop and a link to that copy.** MDZ Viewer lets you read the notebook’s pages and see its pictures and diagrams without unpacking the file.
+**Read an `.mdz` from your PC, a locally generated chat file, a chat attachment or Space.** MDZ Viewer lets you read the notebook’s pages and see its pictures and diagrams without unpacking the file.
 
 **First time here?** Install the Windows plugin from the [0.5.0 release](https://github.com/arglebargle-sandbox/mdz-viewer/releases/tag/v0.5.0). Extract the full `MDZ-Viewer-0.5.0.zip` into a permanent folder, open PowerShell there and run `bun .\check.mjs --install` with Bun and the Codex CLI installed. For an upgrade, quit Desktop including the tray app before running the installer. Restart Desktop after installation.
 
 ## Why does the file need to be on my computer?
 
-ChatGPT Desktop looks at **where the link goes** when you click it. A link to a file on your PC lets Desktop open it in MDZ Viewer. In our Windows tests, a direct Space link opened the built-in preview. Selecting a file with `@` sometimes supplied a usable local copy. If ChatGPT receives only a Library reference, the viewer still needs a local file. The plugin can’t fetch the file from Space on its own.
+ChatGPT Desktop can open a file on your PC directly or create a temporary copy when you choose MDZ Viewer from a chat preview. The plugin can’t fetch the file from Space on its own.
 
-**You can keep the original in Space.** If the file is already on your PC, or ChatGPT saves it here for you, there’s nothing to download.
+## Open a file from chat or Space
+
+1. For a Space (Library) file, attach it to a chat using `@`. For an existing attachment or a file ChatGPT generated on this PC, use the message that already contains it.
+2. Click the filename in the message. If the notebook opens, you're done.
+3. Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**.
+
+A direct Windows link can open the viewer in one click. A local `sandbox:` link can open the built-in preview first. Files generated in the cloud still need testing.
+
+Use the menu even if the preview says **Archive previews aren't supported yet** or ChatGPT reports it couldn't read the attachment. Clicking **Open** itself can launch an external app. The download icon saves a copy.
 
 ## Get a preview link
 
@@ -18,7 +26,7 @@ ChatGPT Desktop looks at **where the link goes** when you click it. A link to a 
 
 > Give me a preview link for `C:\Notes\Lunar Eclipse.mdz`.
 
-**Only in Space?** Open the file in Space and choose **Download file**. Find the saved copy in File Explorer and follow the steps above.
+**No viewer in the chat menu?** Download the file from chat or Space and use the saved copy’s path as above.
 
 **Want ChatGPT to make a new notebook?** Ask it to save the file on this PC and include the link in its reply.
 
@@ -34,12 +42,17 @@ bun .\check.mjs --link 'C:\Notes\Lunar Eclipse.mdz'
 
 ```mermaid
 flowchart TD
-    B{"Where does the link go?"}
-    B -->|"This PC"| C["MDZ Viewer opens beside your chat"]
-    B -->|"Space"| D["Space opens its own preview"]
-    D --> E["Save a copy to this PC if needed"]
-    E --> F["Ask for a link to the saved copy"]
-    F -->|"Click the new link"| C
+    B{"Where is the archive?"}
+    B -->|"On this PC"| P["Click the direct Windows link"]
+    B -->|"Generated on this PC"| L{"Link type?"}
+    L -->|"Windows path"| P
+    L -->|"Local sandbox link"| E["Click the filename in chat"]
+    B -->|"Chat attachment"| E
+    B -->|"Space"| D["Attach in chat using @"]
+    D --> E
+    E --> F["Use ⋯ or ▾ beside Open"]
+    F -->|"MDZ Viewer"| C["Read in the side panel"]
+    P --> C
 ```
 
 With MDZ Viewer installed, click the filename in the reply. Desktop gives the viewer access to that file. The viewer finds the first page and draws the diagrams as you read.
@@ -47,7 +60,7 @@ With MDZ Viewer installed, click the filename in the reply. Desktop gives the vi
 > [!tip] First time opening an MDZ?
 > Choose **MDZ Viewer** if Desktop asks. Check the folder and filename above the page. In the eclipse example, you should see **Astronomy Notes / Lunar Eclipse.mdz**.
 
-**Keep the file where it is.** If you move or rename it, ask for a new link. To share the notebook with a friend, send the file itself. The link only works where that file path exists.
+**Keep locally linked files where they are.** If you move or rename it, ask for a new link. To share the notebook with a friend, send the file itself. The link only works where that file path exists.
 
 ---
 
@@ -71,11 +84,11 @@ To ask about a passage, select and copy the words you want to share, then paste 
 
 **“Archive previews aren't supported yet”**
 
-Desktop opened its built-in preview. Ask ChatGPT for a **direct Windows preview link** using the full path to the file. Click the new filename in the reply.
+Click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**.
 
 **“Preview not available” in Space**
 
-Use the path to your saved copy. If you need a copy, choose **Download file** in Space first.
+Attach the file in chat with `@` and click its name there. If the chat menu lacks MDZ Viewer, download the file and ask for a link to the saved copy.
 
 **The link used to work**
 

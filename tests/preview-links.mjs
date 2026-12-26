@@ -11,6 +11,9 @@ export function checkPreviewLinks(target,files) {
   const prefix='skills/'+skill+'/';
   const doc=files[target.folder+'/'+prefix+'SKILL.md'].toString();
   assert.ok(doc.startsWith('---\nname: '+skill+'\n'));
+  // Both packages should point to the chat preview even if the agent cannot retrieve the file.
+  assert.match(doc,/⋯.*▾.*Open/);
+  assert.match(doc,/Open in ChatGPT.*MDZ Viewer/);
   const ui=files[target.folder+'/'+prefix+'agents/openai.yaml'].toString();
   assert.ok(ui.includes('$'+skill+' '));
   assert.equal(ui.includes('allow_implicit_invocation: false'),target.dev);

@@ -18,6 +18,8 @@ If the installer reports a discovery failure, run `codex plugin list -m mdz-view
 
 In a host that exposes content tabs, look for **MDZ Viewer Dev · Open archive** in a thread. The development server advertises [a thread entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#thread-entrypoint) named `mdz_dev_thread`. It accepts `{}` and never asks the host for a Desktop file URI. The tab uses the same reader as the file handler. It has its own diagnostics and does not register WebMCP tools.
 
+On Windows Desktop 26.1218.51550, the tile appeared in fresh Codex and ChatGPT chats. Try a fresh chat if an existing one omits it. Both modes reported `selectFiles` and `getFileDownloadUrl` missing. **Open from computer** worked in Codex. Desktop's chat preview menu works independently of the Dev tab's **Open from Library** button.
+
 1. Expand **DEV · Capabilities** to inspect the host, [Library helpers](https://developers.openai.com/plugins/reference#file-apis) and configured download origin. A missing helper disables **Open from Library**. Try **Open from computer** with the bundled samples. The tab accepts one `.mdz`, `.mdzdev` or `.md.zip` file up to 24 MiB and reads it locally. Reload reuses the selected local file. Reselect it to pick up changes on disk.
 2. Where both helpers exist, use **Open from Library** with `Orbit-Notes.mdz`. By default the tab requests a temporary URL but blocks the download and shows only its origin. Verify that origin before enabling it. Never copy a signed URL into logs or a build setting.
 3. To permit a download, set `MDZ_LIBRARY_ORIGIN` to one reviewed HTTPS origin without a path or trailing slash and rebuild the development plugin. Refresh the installed version and reopen the tab. The tab fetches directly, omits browser credentials, rejects redirects and obtains a new URL on Reload. Host CSP and CORS can still block the request. File handlers stay offline.
@@ -44,7 +46,24 @@ Keep the regular viewer installed to open `.mdz` links. The production plugin su
 
 1. In a fresh local Windows chat, ask for a preview link to a specific local `.mdz` using its full path. Try a folder and filename with spaces. Click the link and check the viewer breadcrumb. If automatic selection fails, try the explicit prompt `Use $preview-mdz-local to link this archive` with the production plugin.
 2. In a separate test, select a non-sensitive Library archive and ask `Use $preview-mdz to test a preview link for this attachment`. If the host can retrieve it, the agent verifies the local copy and returns a link. This leaves a copy in the chat workspace. The original Library link still opens the host preview.
-3. If transfer fails, expect an explanation without a link to an unrelated file. A local preview should still work offline.
+3. If retrieval fails or only a remote reference is available, check that the agent briefly explains the limitation and recommends **⋯** or **▾** beside **Open**, then **MDZ Viewer** before requesting a local path. Expect no guessed link or claim that the agent read the file.
+
+### Check the native Desktop menu
+
+Use the regular `.mdz` handler for these Windows Desktop checks. Record the initial preview separately from the result after manual selection.
+
+| Source | Check |
+| --- | --- |
+| Existing local file | Open a direct Windows link and check the path. |
+| Locally generated archive | Compare a direct link and a `sandbox:` link to the same file. The latter can open the chat preview first. |
+| Chat attachment | Click its name in the message, even if the agent's attachment reader failed. |
+| Space file | Attach it with `@` and repeat the chat attachment check. Compare with the same file opened directly in Space. |
+
+If the built-in preview opens, click **⋯** or **▾** next to **Open** in the preview toolbar. Under **Open in ChatGPT**, choose **MDZ Viewer**. Avoid the main button and the download icon. Record menu availability separately from successful rendering. Check the breadcrumb and first heading. Desktop may use a temporary copy.
+
+A local `sandbox:` link does not test cloud-generated files. Repeat that check separately with an archive created in the cloud. On the tested Windows build, neither the Space file menu nor its preview offered the viewer. If the chat menu also lacks it, download the file and test the direct local link.
+
+### Local link checks
 
 Both builds use the same link helper. It checks the file type, 24 MiB size limit, ZIP header and end record. For a transferred file it checks the destination directory and optionally verifies a trusted SHA-256. It does not fetch URLs or extract files. The viewer checks archive contents when you click the link.
 
@@ -52,7 +71,7 @@ If Bun reports **Module not found** for the installed helper, try Node.js with t
 
 ## Chat attachment experiment
 
-Test attachment delivery separately from clicking a link. On the tested Windows client, a Space link opened the built-in preview. An `@` selection supplied either a workspace path or a Library reference. Neither case demonstrated automatic delivery of a remote archive. See the [routing tests](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/research/chatgpt-file-routing.md) for the observations and remaining questions.
+Test attachment delivery separately from clicking a link. On the tested Windows client, a Space link opened the built-in preview. An `@` selection supplied either a workspace path or a Library reference. Neither case demonstrated automatic delivery of a remote archive. See the [routing tests](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/research/chatgpt-file-routing.md) for the observations and remaining questions.
 
 The [file entrypoint](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md) receives a name and an opaque resource URI. The [file input declaration](https://developers.openai.com/plugins/reference#define-file-inputs) asks ChatGPT to supply attachment metadata when calling a tool. It does not register a click handler.
 
