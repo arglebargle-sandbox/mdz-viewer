@@ -1,6 +1,6 @@
 {
   "name": "mdz-viewer",
-  "version": "0.5.0",
+  "version": "0.6.0-alpha.1",
   "description": "Preview local MDZ archives from chat and read packaged Markdown with images and diagrams.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

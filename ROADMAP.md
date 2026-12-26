@@ -71,6 +71,12 @@ The [development plugin](https://github.com/arglebargle-sandbox/mdz-viewer/blob/
 
 ## 0.6.0 — Web viewer investigation and archive inspection
 
+### Protect packaged builds
+
+- [x] Set the regular viewer and Dev build to `0.6.0-alpha.1`. Check the regular package version against the lockfile and plugin manifest.
+- [x] Separate stable, candidate and Dev ZIPs. Preserve identical files and require an explicit replacement for changed candidate or Dev builds. Refuse to replace stable ZIPs.
+- [x] Test the packaging commands outside a Git checkout, including legacy ZIP preservation and version mismatches.
+
 ### Open a viewer tab in ChatGPT Web
 
 The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#platform-support) lists thread entrypoints on Web. File-click routing and host file resources are Desktop features. The proposed web flow starts with opening a tab, then choosing an archive. Dev 0.6.0-alpha.1 includes a manual thread tab. Production 0.5.0 and Dev 0.5.0-alpha.3 remain file-only for viewer entrypoints.

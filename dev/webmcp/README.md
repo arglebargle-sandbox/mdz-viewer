@@ -87,10 +87,30 @@ Automated panel clicks opened search without giving the field focus. Test with a
 
 CI uses Node.js 24 for packaging. With Node.js, npm, Bun, Chrome and the Codex CLI installed, run `npm ci` once, then `bun run install:dev` from the repository root instead of installing an extracted ZIP. Keep `dist/dev` in place while installed. Rebuilding updates that folder. Refresh the installed plugin to pick up changes in Desktop.
 
-- `bun run build` rebuilds the production reader in `plugin/`. `bun run package` rebuilds and verifies the release ZIP in `dist/`.
+- `bun run build` rebuilds the regular reader in `plugin/`.
 - `bun run build:dev` creates the unminified viewer. Use `node build.mjs --dev --minify` for a smaller bundle. The external `mdz-viewer-dev.js.map` can be attached manually to `mdz-viewer-dev.js` in a debugger.
 - `bun run test` checks both builds in a simulated host. It verifies both handlers, the release file list, source maps and exclusion of development tools. It does not install plugins.
-- `bun run package:dev` produces a standalone development ZIP with the file handler, thread tab, attachment diagnostic, samples and file handler source map.
+
+### Packaging
+
+The build target and version select the ZIP path, even in an exported source tree. Each command rebuilds its viewer and verifies the ZIP entries. Packaging alone never installs or publishes a plugin.
+
+| Build | Command | Example ZIP |
+|---|---|---|
+| Regular prerelease | `bun run package` | `dist/candidates/MDZ-Viewer-0.6.0-alpha.1.zip` |
+| Separate Dev plugin | `bun run package:dev` | `dist/dev/MDZ-Viewer-Dev-0.6.0-alpha.1.zip` |
+| Regular stable version | `bun run package` | `dist/releases/MDZ-Viewer-1.0.0.zip` |
+
+The Dev ZIP includes the file handler, thread tab, attachment diagnostic, samples and file handler source map. The regular candidate shares its plugin ID with the stable installation. Use Dev for side-by-side testing.
+
+The packager prints the SHA-256. Identical contents leave the file and its timestamp unchanged. If the contents differ, the command fails and prints both digests. Bump the version to keep both builds. To deliberately replace a local candidate or Dev ZIP after reviewing the change, run the matching command below.
+
+```powershell
+bun run package --replace
+bun run package:dev --replace
+```
+
+Stable ZIPs reject `--replace`. Older ZIPs directly under `dist/` stay in place. These safeguards apply to ZIPs. Rebuilding still refreshes the unpacked files in `plugin/` or `dist/dev/`. Run `node tests/packaging.mjs` after building both targets to test the guards in a temporary directory.
 
 ## Uninstall the development plugin
 

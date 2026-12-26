@@ -33,13 +33,13 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
           node package.mjs
-          cd dist
-          sha256sum --check "../.github/releases/v$VERSION.sha256"
+          cd dist/releases
+          sha256sum --check "../../.github/releases/v$VERSION.sha256"
       - name: Publish the verified archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "v$VERSION" "dist/MDZ-Viewer-$VERSION.zip" \
+          gh release create "v$VERSION" "dist/releases/MDZ-Viewer-$VERSION.zip" \
             --target "$GITHUB_SHA" --title "MDZ Viewer $VERSION" \
             --notes-file ".github/releases/v$VERSION.md"

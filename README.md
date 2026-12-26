@@ -1,6 +1,6 @@
 # MDZ Viewer
 
-Open local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. With **MDZ Viewer 0.5.0**, you can ask for a preview link to an existing `.mdz` or to one ChatGPT saves on your computer.
+Open local [MDZip](https://mdzip.org/) archives in the ChatGPT Desktop side panel on Windows. With the published **MDZ Viewer 0.5.0**, you can ask for a preview link to an existing `.mdz` or to one ChatGPT saves on your computer.
 
 The viewer renders offline, blocks remote images and leaves the archive unchanged. Opening a preview does not automatically add its contents to the chat. See the [privacy and permission policy](https://github.com/arglebargle-sandbox/mdz-viewer/blob/v0.5.0/docs/POLICY.md).
 
@@ -111,6 +111,10 @@ codex plugin marketplace remove mdz-viewer-local
 
 ## Development
 
-The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` file handler. Dev 0.6.0-alpha.1 also includes a [thread tab](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#thread-tab) for manually selecting an archive. The tab shares the reader, keeps Library downloads disabled by default and does not register WebMCP tools. The published 0.5.0 installation above is unchanged.
+This branch builds **0.6.0-alpha.1** for both the regular viewer and MDZ Viewer Dev. The regular candidate uses the same plugin ID as the stable viewer. Installing it updates that installation. Use the separate Dev plugin to test alongside 0.5.0.
+
+From a source checkout, `bun run package` writes the regular candidate to `dist/candidates/` and `bun run package:dev` writes the Dev ZIP to `dist/dev/`. Stable versions use `dist/releases/`. Identical ZIPs stay untouched. A different ZIP at the same path stops packaging by default. See the [packaging instructions](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#packaging) for replacement rules.
+
+The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` file handler. Dev 0.6.0-alpha.1 also includes a [thread tab](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#thread-tab) for manually selecting an archive. The tab shares the reader, keeps Library downloads disabled by default and does not register WebMCP tools.
 
 [Roadmap](ROADMAP.md) · [Wishlist](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/WISHLIST.md) · [Third-party notices](plugin/THIRD_PARTY_NOTICES.txt)
