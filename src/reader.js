@@ -1,4 +1,5 @@
 import {MdzArchiveCore} from '@mdzip/core-js';
+import {setInspector,showInspector} from './archive.js';
 import {diagram} from './diagrams.js';
 import {enhance,dismiss} from './inspect.js';
 import {showSearch,closeSearch} from './search.js';
@@ -10,7 +11,7 @@ const $ = selector=>document.querySelector(selector);
 const article=$('article'), nav=$('nav'), label=$('#name'), contents=$('#contents');
 const back=$('#back'), forward=$('#forward'), find=$('#find');
 const MiB=1048576;
-let archive, entries, docs, lookup, page, diagrams=[], generation=0;
+let archive, archiveName, entries, docs, lookup, page, diagrams=[], generation=0;
 let previous=[], next=[], resume, currentHit, stopRestore=()=>{};
 const getDark=()=>document.documentElement.style.colorScheme==='dark' ||
   (!document.documentElement.style.colorScheme && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -33,9 +34,10 @@ function resetPage() {
 }
 export function clear() {
   ++generation;
+  setInspector(null);
   resetPage();
   closeSearch(true);
-  archive=entries=docs=lookup=page=currentHit=null;
+  archive=archiveName=entries=docs=lookup=page=currentHit=null;
   find.disabled=back.disabled=forward.disabled=true;
   previous=[];
   next=[];
@@ -50,6 +52,7 @@ export function status(message, error=false) {
 export function loading(name,reload) {
   resume=reload?(page?snapshot():resume):null;
   clear();
+  archiveName=name;
   label.textContent=name;
   label.title=name;
   status('Reading archive.');
@@ -109,19 +112,22 @@ export async function read(bytes) {
   const list=a.listEntries();
   if(list.length>4096 || list.some(e=>!e.isDirectory && (!Number.isFinite(e.byteSize) || e.byteSize>16*MiB)) ||
     list.reduce((n,e)=>n+(e.byteSize||0),0)>64*MiB) throw Error('This archive exceeds the viewer’s size limits.');
-  const first=await a.resolveEntryPoint();
+  // A bad manifest can prevent automatic navigation while files remain inspectable.
+  const first=await a.resolveEntryPoint().catch(()=>null);
   if(ticket!==generation) return;
   archive=a;
   entries=list;
 
   docs=list.filter(e=>e.isMarkdown && !/^(AGENTS|CLAUDE)\.md$/i.test(e.path));
   lookup=pageIndex(docs);
+  setInspector({archive,entries,docs,lookup,first,name:archiveName,size:bytes.byteLength,visit});
   find.disabled=false;
   const saved=resume;
   resume=null;
   if(saved && list.some(e=>e.isMarkdown && e.path===saved.path && e.byteSize<=2*MiB))
     await visit(saved.path,saved);
-  else await visit(first);
+  else if(first) await visit(first);
+  else status('Cannot resolve the start page. Open Archive inspector to check the archive.',true);
 }
 
 function record(from,direction) {
@@ -185,6 +191,12 @@ async function visit(path,dest={},direction) {
   } catch(e) { if(ticket===generation) status('Cannot open document. '+e.message,true); }
 }
 
+$('#archive').onclick=()=>{
+  closeSearch();
+  closeMenu();
+  hideFootnote();
+  showInspector(page);
+};
 contents.onclick=()=>{closeSearch();toggleMenu();};
 find.onclick=()=>{
   closeMenu();
@@ -198,7 +210,7 @@ document.addEventListener('click',e=>{
   if(!$('#search').hidden && !path.includes($('#search')) && !path.includes(find)) closeSearch();
 });
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||$('#inspect').open) return;
+  if(e.defaultPrevented||e.isComposing||$('dialog[open]')) return;
   if(e.key==='Escape') {
     if(!$('#search').hidden) {closeSearch();find.focus();}
     else if(!nav.hidden) {closeMenu();contents.focus();}

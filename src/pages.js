@@ -7,14 +7,34 @@ const MiB=1048576;
 const canonical=s=>s.normalize('NFC').toLowerCase();
 const headings='h1,h2,h3,h4,h5,h6';
 
+export const imagePath=path=>/\.(png|gif|jpe?g|webp|svg|avif|bmp)$/i.test(path);
+
+function anchorName(fragment) {
+  try { return decodeURIComponent(fragment); } catch { return fragment; }
+}
+
 export function findAnchor(body,fragment) {
-  let name=fragment;
-  try { name=decodeURIComponent(fragment); } catch {}
+  const name=anchorName(fragment);
   const exact=[...body.querySelectorAll('[id]')].find(el=>el.id===name);
   if(exact) return exact;
   const slug=slugifyMdzipHeading(name);
   return [...body.querySelectorAll(headings)].find(el=>
     !el.closest('.embed') && (canonical(el.textContent.trim())===canonical(name) || (slug && el.id===slug)));
+}
+
+// Keep only strings during validation, not the parsed page or its images.
+export function anchorIndex(body) {
+  const ids=new Set([...body.querySelectorAll('[id]')].map(el=>el.id));
+  const titles=new Set(),slugs=new Set();
+  for(const el of body.querySelectorAll(headings)) {
+    titles.add(canonical(el.textContent.trim()));
+    if(el.id) slugs.add(el.id);
+  }
+  return (fragment,section)=>{
+    const name=anchorName(fragment);
+    if(ids.has(name)) return !section || slugs.has(name);
+    return titles.has(canonical(name)) || slugs.has(slugifyMdzipHeading(name));
+  };
 }
 
 // Resolve only against the archive index. A short name must be unique after
@@ -83,7 +103,7 @@ export async function preparePage({archive,entries,lookup,visit,path,text,hit,ac
     for(const img of body.querySelectorAll('img')) {
       try {
         const t=archive.resolveLink(path,img.getAttribute('src')||'',undefined,{use:'embed'});
-        if(t.kind!=='internal'||!(/\.(png|gif|jpe?g|webp|svg|avif|bmp)$/i.test(t.entry))) throw Error();
+        if(t.kind!=='internal'||!imagePath(t.entry)) throw Error();
         if(!images.has(t.entry)) images.set(t.entry,await archive.readDataUri(t.entry));
         if(!active()) return;
         const uri=images.get(t.entry);

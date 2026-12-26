@@ -96,6 +96,20 @@ Wiki links try the current folder, then the archive root, then a unique filename
 
 Each view allows three levels of embeds, 24 embedded pages and 4 MiB of additional Markdown. A circular reference or missing section shows a message in place. The viewer typesets up to 256 expressions per view.
 
+## Inspect an archive (0.6.0-alpha.2)
+
+In the regular candidate or Dev viewer, open **Archive inspector** using the cube beside Search. Switch tabs with Left and Right, or press Esc to return to your reading position.
+
+| Tab | What you can do |
+| --- | --- |
+| Overview | Check the entry point, page and image counts, archive and unpacked sizes, and available document metadata. Expand `manifest.json` to see the source for manifests up to 256 KiB. |
+| Files | Expand folders or filter by path. View file sizes and small image thumbnails. Select a readable Markdown file to open it, then use Back to return. |
+| Validation | Check the manifest, internal links, images, wiki links and section targets. Select a source path to open the page that contains a problem. |
+
+**Try it with Inside-MDZ.** Expand `images` to see the map thumbnail. Filter for `contents` and open `notes/contents.md`. In Orbit Notes, a missing manifest warning is expected. The reader can still find `index.md`.
+
+Validation runs locally when you select the tab. It skips root `AGENTS.md` and `CLAUDE.md` and pages over 2 MiB. It checks up to 20,000 references and displays the first 200 issues. It does not fetch external links, verify image decoding or follow whole chains of embeds. If a bad entry point prevents reading, try **Files** to open a page directly.
+
 ## Reading controls
 
 | Action | Controls |
@@ -130,10 +144,10 @@ codex plugin marketplace remove mdz-viewer-local
 
 ## Development
 
-This branch builds **0.6.0-alpha.1** for both the regular viewer and MDZ Viewer Dev. The regular candidate uses the same plugin ID as the stable viewer. Installing it updates that installation. Use the separate Dev plugin to test alongside 0.5.0.
+This branch builds **0.6.0-alpha.2** for both the regular viewer and MDZ Viewer Dev. The regular candidate uses the same plugin ID as the stable viewer. Installing it updates that installation. Use the separate Dev plugin to test alongside 0.5.0.
 
 From a source checkout, `bun run package` writes the regular candidate to `dist/candidates/` and `bun run package:dev` writes the Dev ZIP to `dist/dev/`. Stable versions use `dist/releases/`. Identical ZIPs stay untouched. A different ZIP at the same path stops packaging by default. See the [packaging instructions](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#packaging) for replacement rules.
 
-The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` file handler. Dev 0.6.0-alpha.1 also includes a [thread tab](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#thread-tab) for manually selecting an archive. The tab shares the reader, keeps Library downloads disabled by default and does not register WebMCP tools.
+The [developer guide](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md) covers builds, tests and the separate `.mdzdev` file handler. Dev 0.6.0-alpha.2 also includes a [thread tab](https://github.com/arglebargle-sandbox/mdz-viewer/blob/feature/0.6.0-dev-thread/dev/webmcp/README.md#thread-tab) for manually selecting an archive. The tab shares the reader, keeps Library downloads disabled by default and does not register WebMCP tools.
 
 [Roadmap](ROADMAP.md) · [Wishlist](https://github.com/arglebargle-sandbox/mdz-viewer/blob/main/WISHLIST.md) · [Third-party notices](plugin/THIRD_PARTY_NOTICES.txt)

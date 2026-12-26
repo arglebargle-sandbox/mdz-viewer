@@ -1,6 +1,6 @@
 # MDZ Viewer Dev
 
-Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. Dev 0.6.0-alpha.1 adds a manual [thread tab](#thread-tab). Its file handler still claims only `.mdzdev` links. The regular viewer keeps handling `.mdz` files.
+Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop on Windows. Dev 0.6.0-alpha.2 includes the archive inspector in the file handler and the manual [thread tab](#thread-tab). Its file handler still claims only `.mdzdev` links. The regular viewer keeps handling `.mdz` files.
 
 ## Install and try it
 
@@ -13,6 +13,17 @@ Use this plugin to test the viewer with local MDZip archives in ChatGPT Desktop 
 For your own test, copy an archive and change only the copy's extension, for example `Copy-Item .\example.mdz .\example.mdzdev`. Keep edited copies outside generated build folders. Use non-sensitive fixtures. An agent can see the page path and infer content from search matches, even though the tools omit document bodies and search snippets.
 
 If the installer reports a discovery failure, run `codex plugin list -m mdz-viewer-dev-local` and retry `bun .\check.mjs --host`. Registration in the panel and tool discovery by the agent are separate checks.
+
+## Archive inspector
+
+Try these checks with both the Dev file handler and **Open from computer** in the thread tab. The cube button beside Search opens **Archive inspector**.
+
+1. Open `Inside-MDZ.mdzdev`. Check **Overview** for 4 files, 2 pages, 1 image and the entry point `index.md`. Expand the manifest. **Validation** should find no issues.
+2. In **Files**, expand `images` for the thumbnail, then filter for `contents`. Open the Markdown result and press Back. Check the original reading position.
+3. Switch to `Orbit-Notes.mdzdev`. The previous file list should be gone. Expect 3 pages and a single validation warning about the absent manifest.
+4. Try the tab arrow keys, Esc and a narrow panel. Closing the inspector should return focus to the cube without navigating.
+
+The reader loads visible thumbnails from supported archive images up to 2 MiB each with an 8 MiB source budget per file listing. Validation checks the core manifest and scans inert Markdown using the reader's link rules. It never requests external resources or hands document text to WebMCP. The browser tests include missing targets, invalid entry points, report limits and switching archives.
 
 ## Thread tab
 
@@ -116,8 +127,8 @@ The build target and version select the ZIP path, even in an exported source tre
 
 | Build | Command | Example ZIP |
 |---|---|---|
-| Regular prerelease | `bun run package` | `dist/candidates/MDZ-Viewer-0.6.0-alpha.1.zip` |
-| Separate Dev plugin | `bun run package:dev` | `dist/dev/MDZ-Viewer-Dev-0.6.0-alpha.1.zip` |
+| Regular prerelease | `bun run package` | `dist/candidates/MDZ-Viewer-0.6.0-alpha.2.zip` |
+| Separate Dev plugin | `bun run package:dev` | `dist/dev/MDZ-Viewer-Dev-0.6.0-alpha.2.zip` |
 | Regular stable version | `bun run package` | `dist/releases/MDZ-Viewer-1.0.0.zip` |
 
 The Dev ZIP includes the file handler, thread tab, attachment diagnostic, samples and file handler source map. The regular candidate shares its plugin ID with the stable installation. Use Dev for side-by-side testing.

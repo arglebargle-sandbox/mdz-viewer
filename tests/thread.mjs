@@ -77,6 +77,13 @@ try {
   await at('.embed .katex').first().waitFor();
   await at('#reload').click();
   await at('.embed .katex').first().waitFor();
+  await at('#archive').click();
+  await at('#overview .archive-stats').waitFor();
+  assert.equal(await at('#archive-name').textContent(),'Orbit-Notes.mdzdev');
+  await at('#validation-tab').click();
+  await at('#validation:not([aria-busy]) .archive-result').waitFor();
+  assert.match(await at('#validation').innerText(),/0 errors · 1 warning/);
+  await at('#archive-close').click();
   assert.deepEqual(requests,[]);
   console.log('PASS  Thread initialization, local file, limits, diagrams, math, reload and offline rendering');
 

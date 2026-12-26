@@ -11,6 +11,7 @@
 <button id="back" title="Back (Alt+Left)" aria-label="Back (Alt+Left)" disabled><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
 <button id="forward" title="Forward (Alt+Right)" aria-label="Forward (Alt+Right)" disabled><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <span id="name" dir="auto">MDZ Viewer</span>
+<button id="archive" title="Archive inspector" aria-label="Archive inspector" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg></button>
 <button id="find" title="Search archive (/)" aria-label="Search archive (/)" disabled><svg viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5"/></svg></button>
 <button id="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
 <button id="bigger" title="Larger text" aria-label="Larger text">A+</button>
@@ -22,6 +23,20 @@
 <div id="summary" role="status"></div>
 <div id="results"></div>
 </section>
+<dialog id="archive-panel" aria-labelledby="archive-title">
+<div class="archive-head">
+<div><strong id="archive-title">Archive inspector</strong><div id="archive-name" dir="auto"></div></div>
+<button id="archive-close" aria-label="Close archive inspector" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+</div>
+<div role="tablist" aria-label="Archive views">
+<button role="tab" id="overview-tab" aria-controls="overview">Overview</button>
+<button role="tab" id="files-tab" aria-controls="files">Files</button>
+<button role="tab" id="validation-tab" aria-controls="validation">Validation</button>
+</div>
+<section role="tabpanel" id="overview" aria-labelledby="overview-tab" tabindex="0"></section>
+<section role="tabpanel" id="files" aria-labelledby="files-tab" hidden></section>
+<section role="tabpanel" id="validation" aria-labelledby="validation-tab" tabindex="0" hidden></section>
+</dialog>
 <dialog id="inspect" aria-labelledby="caption">
 <div class="tools"><strong id="caption" dir="auto"></strong>
 <button id="out" aria-label="Zoom out">−</button><button id="reset" title="Reset view (0)">Fit</button><button id="in" aria-label="Zoom in">+</button>

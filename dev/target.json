@@ -1,6 +1,6 @@
 {
   "name": "mdz-viewer-dev",
-  "version": "0.6.0-alpha.1",
+  "version": "0.6.0-alpha.2",
   "title": "MDZ Viewer Dev",
   "tool": "mdz_dev_open",
   "extension": ".mdzdev",

@@ -102,11 +102,14 @@ The [platform matrix](https://github.com/openai/mcp-extensions/blob/main/docs/sp
 
 ### Archive inspection and portability
 
-- [ ] Show the manifest, entry point, and archive metadata.
-- [ ] Browse a file tree with sizes and image thumbnails.
-- [ ] Report broken internal links and missing assets with their source pages.
+**Available for local testing in 0.6.0-alpha.2.** The [archive inspector](README.md#inspect-an-archive-060-alpha2) runs in the shared reader, including the Dev thread tab. The 0.5.0 release remains unchanged.
+
+- [x] Show the manifest, resolved entry point, archive sizes and metadata.
+- [x] Browse and filter a file tree with sizes and image thumbnails.
+- [x] Report broken internal links, missing sections and missing images with their source pages.
+- [x] Summarize validation results and compatibility warnings on demand.
+- [ ] Verify inspector navigation, focus and scrolling in the live Windows Desktop side panel.
 - [ ] Export individual assets without modifying the archive.
-- [ ] Summarize validation results and compatibility issues.
 - [ ] Test whether Desktop can route `.md.zip` directly without claiming unrelated `.zip` files.
 
 ## Reading preferences — Unscheduled
